@@ -1,173 +1,189 @@
 <template>
-  <div class="main-layout">
+  <el-container class="main-layout">
     <!-- 顶部导航栏 -->
-    <header class="header">
+    <el-header height="64px" class="header">
       <div class="header-left">
-        <button class="menu-toggle" @click="toggleSidebar">
-          <i class="fas fa-bars"></i>
-        </button>
+        <el-button 
+          type="text" 
+          class="menu-toggle" 
+          @click="toggleSidebar"
+          :icon="collapsed ? 'el-icon-s-unfold' : 'el-icon-s-fold'"
+        ></el-button>
         <div class="logo">
           <h1>个性化培养方案生成系统</h1>
         </div>
       </div>
       <div class="header-right">
-        <div class="user-info">
-          <span class="user-name">{{ userInfo?.name || '用户' }}</span>
-          <div class="user-avatar">
-            <i class="fas fa-user"></i>
+        <el-dropdown trigger="click">
+          <div class="user-info">
+            <span class="user-name">{{ userInfo?.name || '用户' }}</span>
+            <el-avatar size="small" class="user-avatar">
+              <i class="el-icon-user"></i>
+            </el-avatar>
           </div>
-        </div>
-        <button class="logout-btn" @click="handleLogout">
-          <i class="fas fa-sign-out-alt"></i>
-          <span>退出</span>
-        </button>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item @click="handleLogout">
+                <i class="el-icon-switch-button"></i>
+                <span>退出登录</span>
+              </el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
       </div>
-    </header>
+    </el-header>
 
-    <div class="layout-content">
+    <el-container class="layout-content">
       <!-- 侧边栏 -->
-      <aside class="sidebar" :class="{ 'sidebar-collapsed': collapsed }">
-        <nav class="sidebar-nav">
-          <ul>
-            <li class="nav-item">
-              <router-link to="/dashboard" class="nav-link">
-                <i class="fas fa-home"></i>
-                <span>首页</span>
-              </router-link>
-            </li>
-            <li class="nav-item">
-              <div class="nav-header">
-                <i class="fas fa-book"></i>
-                <span>课程管理</span>
-              </div>
-              <ul class="nav-submenu">
-                <li>
-                  <router-link to="/course/search" class="nav-link">
-                    <i class="fas fa-search"></i>
-                    <span>课程查询</span>
-                  </router-link>
-                </li>
-                <li>
-                  <router-link to="/course/manage" class="nav-link">
-                    <i class="fas fa-cog"></i>
-                    <span>课程管理</span>
-                  </router-link>
-                </li>
-                <li>
-                  <router-link to="/course/upload" class="nav-link">
-                    <i class="fas fa-upload"></i>
-                    <span>上传课程</span>
-                  </router-link>
-                </li>
-                <li>
-                  <router-link to="/course/select" class="nav-link">
-                    <i class="fas fa-check-square"></i>
-                    <span>选择课程</span>
-                  </router-link>
-                </li>
-              </ul>
-            </li>
-            <li class="nav-item">
-              <div class="nav-header">
-                <i class="fas fa-user-graduate"></i>
-                <span>学生管理</span>
-              </div>
-              <ul class="nav-submenu">
-                <li>
-                  <router-link to="/student/list" class="nav-link">
-                    <i class="fas fa-list"></i>
-                    <span>学生列表</span>
-                  </router-link>
-                </li>
-                <li>
-                  <router-link to="/student/manage" class="nav-link">
-                    <i class="fas fa-user-plus"></i>
-                    <span>学生信息管理</span>
-                  </router-link>
-                </li>
-              </ul>
-            </li>
-            <li class="nav-item">
-              <div class="nav-header">
-                <i class="fas fa-chalkboard-teacher"></i>
-                <span>导师管理</span>
-              </div>
-              <ul class="nav-submenu">
-                <li>
-                  <router-link to="/supervisor/list" class="nav-link">
-                    <i class="fas fa-list"></i>
-                    <span>导师列表</span>
-                  </router-link>
-                </li>
-                <li>
-                  <router-link to="/supervisor/manage" class="nav-link">
-                    <i class="fas fa-user-plus"></i>
-                    <span>导师信息管理</span>
-                  </router-link>
-                </li>
-              </ul>
-            </li>
-            <li class="nav-item">
-              <div class="nav-header">
-                <i class="fas fa-clipboard-list"></i>
-                <span>培养方案管理</span>
-              </div>
-              <ul class="nav-submenu">
-                <li>
-                  <router-link to="/program/list" class="nav-link">
-                    <i class="fas fa-list"></i>
-                    <span>培养方案列表</span>
-                  </router-link>
-                </li>
-                <li>
-                  <router-link to="/program/generate" class="nav-link">
-                    <i class="fas fa-plus"></i>
-                    <span>生成培养方案</span>
-                  </router-link>
-                </li>
-              </ul>
-            </li>
-            <li class="nav-item">
-              <div class="nav-header">
-                <i class="fas fa-file-alt"></i>
-                <span>报告管理</span>
-              </div>
-              <ul class="nav-submenu">
-                <li>
-                  <router-link to="/report/list" class="nav-link">
-                    <i class="fas fa-list"></i>
-                    <span>报告列表</span>
-                  </router-link>
-                </li>
-                <li>
-                  <router-link to="/report/upload" class="nav-link">
-                    <i class="fas fa-upload"></i>
-                    <span>上传报告</span>
-                  </router-link>
-                </li>
-              </ul>
-            </li>
-          </ul>
-        </nav>
-      </aside>
+      <el-aside 
+        :width="collapsed ? '64px' : '240px'" 
+        class="sidebar"
+        :class="{ 'sidebar-collapsed': collapsed }"
+      >
+        <el-menu
+          :collapse="collapsed"
+          :default-active="activeMenu"
+          class="sidebar-nav"
+          router
+          :collapse-transition="false"
+        >
+          <el-menu-item index="/dashboard">
+            <template #icon>
+              <i class="el-icon-s-home"></i>
+            </template>
+            <span>首页</span>
+          </el-menu-item>
+          
+          <!-- 课程管理 -->
+          <el-sub-menu index="course">
+            <template #title>
+              <i class="el-icon-document"></i>
+              <span>课程管理</span>
+            </template>
+            <el-menu-item index="/course/search">
+              <template #icon>
+                <i class="el-icon-search"></i>
+              </template>
+              <span>课程查询</span>
+            </el-menu-item>
+            <el-menu-item index="/course/manage">
+              <template #icon>
+                <i class="el-icon-setting"></i>
+              </template>
+              <span>课程管理</span>
+            </el-menu-item>
+            <el-menu-item index="/course/upload">
+              <template #icon>
+                <i class="el-icon-upload"></i>
+              </template>
+              <span>上传课程</span>
+            </el-menu-item>
+            <el-menu-item index="/course/select">
+              <template #icon>
+                <i class="el-icon-check"></i>
+              </template>
+              <span>选择课程</span>
+            </el-menu-item>
+          </el-sub-menu>
+          
+          <!-- 学生管理 -->
+          <el-sub-menu index="student">
+            <template #title>
+              <i class="el-icon-user"></i>
+              <span>学生管理</span>
+            </template>
+            <el-menu-item index="/student/list">
+              <template #icon>
+                <i class="el-icon-s-order"></i>
+              </template>
+              <span>学生列表</span>
+            </el-menu-item>
+            <el-menu-item index="/student/manage">
+              <template #icon>
+                <i class="el-icon-plus"></i>
+              </template>
+              <span>学生信息管理</span>
+            </el-menu-item>
+          </el-sub-menu>
+          
+          <!-- 导师管理 -->
+          <el-sub-menu index="supervisor">
+            <template #title>
+              <i class="el-icon-teacher"></i>
+              <span>导师管理</span>
+            </template>
+            <el-menu-item index="/supervisor/list">
+              <template #icon>
+                <i class="el-icon-s-order"></i>
+              </template>
+              <span>导师列表</span>
+            </el-menu-item>
+            <el-menu-item index="/supervisor/manage">
+              <template #icon>
+                <i class="el-icon-plus"></i>
+              </template>
+              <span>导师信息管理</span>
+            </el-menu-item>
+          </el-sub-menu>
+          
+          <!-- 培养方案管理 -->
+          <el-sub-menu index="program">
+            <template #title>
+              <i class="el-icon-notebook-2"></i>
+              <span>培养方案管理</span>
+            </template>
+            <el-menu-item index="/program/list">
+              <template #icon>
+                <i class="el-icon-s-order"></i>
+              </template>
+              <span>培养方案列表</span>
+            </el-menu-item>
+            <el-menu-item index="/program/generate">
+              <template #icon>
+                <i class="el-icon-plus"></i>
+              </template>
+              <span>生成培养方案</span>
+            </el-menu-item>
+          </el-sub-menu>
+          
+          <!-- 报告管理 -->
+          <el-sub-menu index="report">
+            <template #title>
+              <i class="el-icon-document"></i>
+              <span>报告管理</span>
+            </template>
+            <el-menu-item index="/report/list">
+              <template #icon>
+                <i class="el-icon-s-order"></i>
+              </template>
+              <span>报告列表</span>
+            </el-menu-item>
+            <el-menu-item index="/report/upload">
+              <template #icon>
+                <i class="el-icon-upload"></i>
+              </template>
+              <span>上传报告</span>
+            </el-menu-item>
+          </el-sub-menu>
+        </el-menu>
+      </el-aside>
 
       <!-- 主内容区域 -->
-      <main class="content">
+      <el-main class="content">
         <!-- 面包屑导航 -->
-        <div class="breadcrumb">
-          <router-link to="/">首页</router-link>
-          <span>/</span>
-          <span>{{ currentRouteName }}</span>
-        </div>
+        <el-breadcrumb separator="/" class="breadcrumb">
+          <el-breadcrumb-item><router-link to="/">首页</router-link></el-breadcrumb-item>
+          <el-breadcrumb-item>{{ currentRouteName }}</el-breadcrumb-item>
+        </el-breadcrumb>
         <!-- 页面内容 -->
         <router-view></router-view>
-      </main>
-    </div>
-  </div>
+      </el-main>
+    </el-container>
+  </el-container>
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useUserStore } from '../../store/user'
 import { logout } from '../../api/user'
@@ -216,6 +232,11 @@ const currentRouteName = computed(() => {
   return routeMap[route.path] || route.name
 })
 
+// 激活菜单
+const activeMenu = computed(() => {
+  return route.path
+})
+
 // 组件挂载时获取用户信息
 onMounted(() => {
   // 这里可以从API获取用户信息
@@ -227,8 +248,6 @@ onMounted(() => {
 
 <style scoped lang="scss">
 .main-layout {
-  display: flex;
-  flex-direction: column;
   height: 100vh;
   overflow: hidden;
 }
@@ -238,7 +257,6 @@ onMounted(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  height: 64px;
   padding: 0 24px;
   background-color: #1890FF;
   color: white;
@@ -249,12 +267,9 @@ onMounted(() => {
     align-items: center;
 
     .menu-toggle {
-      background: none;
-      border: none;
       color: white;
       font-size: 18px;
       margin-right: 16px;
-      cursor: pointer;
 
       &:hover {
         opacity: 0.8;
@@ -277,7 +292,7 @@ onMounted(() => {
     .user-info {
       display: flex;
       align-items: center;
-      margin-right: 24px;
+      cursor: pointer;
 
       .user-name {
         margin-right: 8px;
@@ -285,34 +300,8 @@ onMounted(() => {
       }
 
       .user-avatar {
-        width: 32px;
-        height: 32px;
-        border-radius: 50%;
         background-color: rgba(255, 255, 255, 0.2);
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        font-size: 14px;
-      }
-    }
-
-    .logout-btn {
-      display: flex;
-      align-items: center;
-      background: none;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      color: white;
-      padding: 6px 12px;
-      border-radius: 4px;
-      cursor: pointer;
-      font-size: 14px;
-
-      i {
-        margin-right: 4px;
-      }
-
-      &:hover {
-        background-color: rgba(255, 255, 255, 0.1);
+        color: white;
       }
     }
   }
@@ -327,119 +316,38 @@ onMounted(() => {
 
 /* 侧边栏 */
 .sidebar {
-  width: 240px;
   background-color: white;
   box-shadow: 2px 0 8px rgba(0, 0, 0, 0.1);
   transition: width 0.3s ease;
   overflow-y: auto;
 
-  &.sidebar-collapsed {
-    width: 64px;
-
-    .nav-link span,
-    .nav-header span {
-      display: none;
-    }
-
-    .nav-header {
-      justify-content: center;
-    }
-  }
-
   .sidebar-nav {
-    padding: 16px 0;
+    height: 100%;
 
-    ul {
-      list-style: none;
-      margin: 0;
-      padding: 0;
+    :deep(.el-menu-item.is-active) {
+      background-color: #e6f7ff !important;
+      color: #1890FF !important;
+    }
 
-      .nav-item {
-        margin-bottom: 8px;
+    :deep(.el-menu-item:hover) {
+      background-color: #f5f5f5 !important;
+    }
 
-        .nav-header {
-          display: flex;
-          align-items: center;
-          padding: 12px 16px;
-          font-size: 14px;
-          font-weight: 500;
-          color: #666;
-          cursor: pointer;
-
-          i {
-            margin-right: 8px;
-            font-size: 16px;
-          }
-
-          &:hover {
-            background-color: #f5f5f5;
-          }
-        }
-
-        .nav-submenu {
-          padding-left: 16px;
-
-          li {
-            margin-bottom: 4px;
-
-            .nav-link {
-              display: flex;
-              align-items: center;
-              padding: 8px 16px;
-              color: #333;
-              text-decoration: none;
-              font-size: 14px;
-              border-radius: 4px;
-              margin: 0 8px;
-
-              i {
-                margin-right: 8px;
-                font-size: 14px;
-              }
-
-              &:hover {
-                background-color: #f5f5f5;
-              }
-
-              &.router-link-active {
-                background-color: #e6f7ff;
-                color: #1890FF;
-              }
-            }
-          }
-        }
-      }
+    :deep(.el-sub-menu__title:hover) {
+      background-color: #f5f5f5 !important;
     }
   }
 }
 
 /* 主内容区域 */
 .content {
-  flex: 1;
   padding: 24px;
   background-color: #f5f5f5;
   overflow-y: auto;
 
   /* 面包屑导航 */
   .breadcrumb {
-    display: flex;
-    align-items: center;
     margin-bottom: 24px;
-    font-size: 14px;
-
-    a {
-      color: #1890FF;
-      text-decoration: none;
-
-      &:hover {
-        text-decoration: underline;
-      }
-    }
-
-    span {
-      margin: 0 8px;
-      color: #999;
-    }
   }
 }
 

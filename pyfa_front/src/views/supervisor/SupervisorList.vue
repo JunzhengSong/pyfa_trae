@@ -1,78 +1,66 @@
 <template>
   <div class="supervisor-list">
-    <div class="card">
-      <div class="card-header">
-        <h2>导师列表</h2>
-      </div>
+    <el-card shadow="hover">
+      <template #header>
+        <div class="card-header">
+          <h2>导师列表</h2>
+        </div>
+      </template>
       <div class="card-body">
         <!-- 搜索表单 -->
         <div class="search-form">
-          <div class="form-row">
-            <div class="form-item">
-              <label for="supervisorName">姓名</label>
-              <input
-                type="text"
-                id="supervisorName"
-                v-model="searchForm.name"
-                placeholder="请输入姓名"
-              />
-            </div>
-            <div class="form-item">
-              <label for="supervisorDepartment">所属部门</label>
-              <select id="supervisorDepartment" v-model="searchForm.department">
-                <option value="">请选择</option>
-                <option value="计算机学院">计算机学院</option>
-                <option value="电子工程学院">电子工程学院</option>
-                <option value="数学学院">数学学院</option>
-                <option value="物理学院">物理学院</option>
-              </select>
-            </div>
-            <div class="form-item form-buttons">
-              <button class="btn btn-primary" @click="searchSupervisors">查询</button>
-              <button class="btn btn-outline" @click="resetForm">重置</button>
-            </div>
-          </div>
+          <el-form :model="searchForm" label-width="80px" inline>
+            <el-form-item label="姓名">
+              <el-input v-model="searchForm.name" placeholder="请输入姓名" />
+            </el-form-item>
+            <el-form-item label="所属部门">
+              <el-select v-model="searchForm.department" placeholder="请选择">
+                <el-option label="请选择" value="" />
+                <el-option label="计算机学院" value="计算机学院" />
+                <el-option label="电子工程学院" value="电子工程学院" />
+                <el-option label="数学学院" value="数学学院" />
+                <el-option label="物理学院" value="物理学院" />
+              </el-select>
+            </el-form-item>
+            <el-form-item>
+              <el-button type="primary" @click="searchSupervisors">查询</el-button>
+              <el-button @click="resetForm">重置</el-button>
+            </el-form-item>
+          </el-form>
         </div>
 
         <!-- 导师列表 -->
         <div class="supervisor-table">
-          <table class="table">
-            <thead>
-              <tr>
-                <th>姓名</th>
-                <th>所属部门</th>
-                <th>职称</th>
-                <th>研究方向</th>
-                <th>联系电话</th>
-                <th>邮箱</th>
-                <th>操作</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="supervisor in supervisors" :key="supervisor.id">
-                <td>{{ supervisor.name }}</td>
-                <td>{{ supervisor.department }}</td>
-                <td>{{ supervisor.title }}</td>
-                <td>{{ supervisor.researchArea }}</td>
-                <td>{{ supervisor.phone }}</td>
-                <td>{{ supervisor.email }}</td>
-                <td>
-                  <button class="btn btn-primary btn-sm">查看</button>
-                  <button class="btn btn-outline btn-sm ml-1">编辑</button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+          <el-table :data="supervisors" style="width: 100%" border>
+            <el-table-column prop="name" label="姓名" width="100" />
+            <el-table-column prop="department" label="所属部门" width="150" />
+            <el-table-column prop="title" label="职称" width="100" />
+            <el-table-column prop="researchArea" label="研究方向" />
+            <el-table-column prop="phone" label="联系电话" width="120" />
+            <el-table-column prop="email" label="邮箱" />
+            <el-table-column label="操作" width="120" fixed="right">
+              <template #default="scope">
+                <el-button type="primary" size="small">查看</el-button>
+                <el-button size="small" @click="handleEdit(scope.row)">编辑</el-button>
+              </template>
+            </el-table-column>
+          </el-table>
 
           <!-- 分页 -->
           <div class="pagination">
-            <button class="btn btn-outline" :disabled="currentPage === 1" @click="currentPage--">上一页</button>
-            <span class="page-info">第 {{ currentPage }} 页，共 {{ totalPages }} 页</span>
-            <button class="btn btn-outline" :disabled="currentPage === totalPages" @click="currentPage++">下一页</button>
+            <el-pagination
+              v-model:current-page="currentPage"
+              v-model:page-size="pageSize"
+              :page-sizes="[10, 20, 50, 100]"
+              layout="total, sizes, prev, pager, next, jumper"
+              :total="total"
+              @size-change="handleSizeChange"
+              @current-change="handleCurrentChange"
+            />
           </div>
         </div>
       </div>
-    </div>
+    </el-card>
   </div>
 </template>
 
@@ -124,7 +112,8 @@ const supervisors = ref([
 ])
 
 const currentPage = ref(1)
-const totalPages = ref(1)
+const pageSize = ref(10)
+const total = ref(4)
 
 // 搜索导师
 const searchSupervisors = () => {
@@ -140,6 +129,25 @@ const resetForm = () => {
   }
 }
 
+// 编辑导师
+const handleEdit = (supervisor) => {
+  console.log('编辑导师:', supervisor)
+  // 这里可以打开编辑对话框
+}
+
+// 分页处理
+const handleSizeChange = (size) => {
+  pageSize.value = size
+  console.log('每页条数:', size)
+  // 这里可以调用API获取数据
+}
+
+const handleCurrentChange = (current) => {
+  currentPage.value = current
+  console.log('当前页码:', current)
+  // 这里可以调用API获取数据
+}
+
 // 组件挂载时获取数据
 onMounted(() => {
   // 这里可以从API获取导师数据
@@ -151,124 +159,34 @@ onMounted(() => {
 .supervisor-list {
   width: 100%;
 
-  .card {
-    background-color: white;
-    border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    overflow: hidden;
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 
-    .card-header {
-      padding: 16px 20px;
-      border-bottom: 1px solid #f0f0f0;
+    h2 {
+      font-size: 16px;
+      font-weight: 600;
+      color: #333;
+      margin: 0;
+    }
+  }
 
-      h2 {
-        font-size: 16px;
-        font-weight: 600;
-        color: #333;
-        margin: 0;
-      }
+  .card-body {
+    padding: 20px;
+
+    // 搜索表单
+    .search-form {
+      margin-bottom: 24px;
     }
 
-    .card-body {
-      padding: 20px;
-
-      // 搜索表单
-      .search-form {
-        margin-bottom: 24px;
-
-        .form-row {
-          display: flex;
-
-          .form-item {
-            flex: 1;
-            margin-right: 16px;
-
-            &:last-child {
-              margin-right: 0;
-            }
-
-            label {
-              display: block;
-              margin-bottom: 8px;
-              font-size: 14px;
-              font-weight: 500;
-              color: #333;
-            }
-
-            input,
-            select {
-              width: 100%;
-              padding: 8px 12px;
-              border: 1px solid #e8e8e8;
-              border-radius: 4px;
-              font-size: 14px;
-              transition: all 0.3s ease;
-
-              &:focus {
-                outline: none;
-                border-color: #1890FF;
-                box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
-              }
-            }
-
-            &.form-buttons {
-              display: flex;
-              align-items: flex-end;
-
-              button {
-                margin-right: 8px;
-
-                &:last-child {
-                  margin-right: 0;
-                }
-              }
-            }
-          }
-        }
-      }
-
-      // 导师列表
-      .supervisor-table {
-        .table {
-          width: 100%;
-          border-collapse: collapse;
-          margin-bottom: 16px;
-
-          th,
-          td {
-            padding: 12px;
-            text-align: left;
-            border-bottom: 1px solid #f0f0f0;
-          }
-
-          th {
-            font-weight: 500;
-            background-color: #fafafa;
-            color: #333;
-          }
-
-          tr:hover {
-            background-color: #f5f5f5;
-          }
-
-          .btn-sm {
-            padding: 4px 8px;
-            font-size: 12px;
-          }
-        }
-
-        // 分页
-        .pagination {
-          display: flex;
-          align-items: center;
-          justify-content: flex-end;
-
-          .page-info {
-            margin: 0 16px;
-            font-size: 14px;
-            color: #666;
-          }
-        }
+    // 导师列表
+    .supervisor-table {
+      // 分页
+      .pagination {
+        margin-top: 20px;
+        display: flex;
+        justify-content: flex-end;
       }
     }
   }
@@ -277,30 +195,26 @@ onMounted(() => {
 /* 响应式设计 */
 @media (max-width: 768px) {
   .supervisor-list {
-    .card {
-      .card-body {
-        .search-form {
-          .form-row {
-            flex-direction: column;
+    .card-body {
+      .search-form {
+        .el-form {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
 
-            .form-item {
-              margin-right: 0;
-              margin-bottom: 16px;
-
-              &:last-child {
-                margin-bottom: 0;
-              }
-            }
+          .el-form-item {
+            margin-bottom: 16px;
+            margin-right: 0 !important;
           }
         }
+      }
 
-        .supervisor-table {
-          .table {
-            th,
-            td {
-              padding: 8px;
-              font-size: 12px;
-            }
+      .supervisor-table {
+        .el-table {
+          th,
+          td {
+            padding: 8px;
+            font-size: 12px;
           }
         }
       }

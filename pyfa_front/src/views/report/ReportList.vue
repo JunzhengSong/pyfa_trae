@@ -1,80 +1,71 @@
 <template>
   <div class="report-list">
-    <div class="card">
-      <div class="card-header">
-        <h2>报告列表</h2>
-      </div>
+    <el-card shadow="hover">
+      <template #header>
+        <div class="card-header">
+          <h2>报告列表</h2>
+        </div>
+      </template>
       <div class="card-body">
         <!-- 搜索表单 -->
         <div class="search-form">
-          <div class="form-row">
-            <div class="form-item">
-              <label for="reportName">报告名称</label>
-              <input
-                type="text"
-                id="reportName"
-                v-model="searchForm.name"
-                placeholder="请输入报告名称"
-              />
-            </div>
-            <div class="form-item">
-              <label for="reportType">报告类型</label>
-              <select id="reportType" v-model="searchForm.type">
-                <option value="">请选择</option>
-                <option value="周报">周报</option>
-                <option value="月报">月报</option>
-                <option value="学期报告">学期报告</option>
-                <option value="毕设报告">毕设报告</option>
-              </select>
-            </div>
-            <div class="form-item form-buttons">
-              <button class="btn btn-primary" @click="searchReports">查询</button>
-              <button class="btn btn-outline" @click="resetForm">重置</button>
-            </div>
-          </div>
+          <el-form :model="searchForm" label-width="80px" inline>
+            <el-form-item label="报告名称">
+              <el-input v-model="searchForm.name" placeholder="请输入报告名称" />
+            </el-form-item>
+            <el-form-item label="报告类型">
+              <el-select v-model="searchForm.type" placeholder="请选择">
+                <el-option label="请选择" value="" />
+                <el-option label="周报" value="周报" />
+                <el-option label="月报" value="月报" />
+                <el-option label="学期报告" value="学期报告" />
+                <el-option label="毕设报告" value="毕设报告" />
+              </el-select>
+            </el-form-item>
+            <el-form-item>
+              <el-button type="primary" @click="searchReports">查询</el-button>
+              <el-button @click="resetForm">重置</el-button>
+            </el-form-item>
+          </el-form>
         </div>
 
         <!-- 报告列表 -->
         <div class="report-table">
-          <table class="table">
-            <thead>
-              <tr>
-                <th>报告名称</th>
-                <th>报告类型</th>
-                <th>提交时间</th>
-                <th>提交人</th>
-                <th>状态</th>
-                <th>操作</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="report in reports" :key="report.id">
-                <td>{{ report.name }}</td>
-                <td>{{ report.type }}</td>
-                <td>{{ report.submitTime }}</td>
-                <td>{{ report.submitter }}</td>
-                <td>
-                  <span class="status-badge" :class="report.status">
-                    {{ report.statusText }}
-                  </span>
-                </td>
-                <td>
-                  <button class="btn btn-primary btn-sm">查看</button>
-                  <button class="btn btn-outline btn-sm ml-1">编辑</button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+          <el-table :data="reports" style="width: 100%" border>
+            <el-table-column prop="name" label="报告名称" />
+            <el-table-column prop="type" label="报告类型" width="120" />
+            <el-table-column prop="submitTime" label="提交时间" width="180" />
+            <el-table-column prop="submitter" label="提交人" width="100" />
+            <el-table-column label="状态" width="100">
+              <template #default="scope">
+                <el-tag :type="getTagType(scope.row.status)">
+                  {{ scope.row.statusText }}
+                </el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column label="操作" width="120" fixed="right">
+              <template #default="scope">
+                <el-button type="primary" size="small" @click="handleView(scope.row)">查看</el-button>
+                <el-button size="small" @click="handleEdit(scope.row)">编辑</el-button>
+              </template>
+            </el-table-column>
+          </el-table>
 
           <!-- 分页 -->
           <div class="pagination">
-            <button class="btn btn-outline" :disabled="currentPage === 1" @click="currentPage--">上一页</button>
-            <span class="page-info">第 {{ currentPage }} 页，共 {{ totalPages }} 页</span>
-            <button class="btn btn-outline" :disabled="currentPage === totalPages" @click="currentPage++">下一页</button>
+            <el-pagination
+              v-model:current-page="currentPage"
+              v-model:page-size="pageSize"
+              :page-sizes="[10, 20, 50, 100]"
+              layout="total, sizes, prev, pager, next, jumper"
+              :total="total"
+              @size-change="handleSizeChange"
+              @current-change="handleCurrentChange"
+            />
           </div>
         </div>
       </div>
-    </div>
+    </el-card>
   </div>
 </template>
 
@@ -126,7 +117,22 @@ const reports = ref([
 ])
 
 const currentPage = ref(1)
-const totalPages = ref(1)
+const pageSize = ref(10)
+const total = ref(4)
+
+// 获取标签类型
+const getTagType = (status) => {
+  switch (status) {
+    case 'pending':
+      return 'warning'
+    case 'approved':
+      return 'success'
+    case 'rejected':
+      return 'danger'
+    default:
+      return 'info'
+  }
+}
 
 // 搜索报告
 const searchReports = () => {
@@ -142,6 +148,31 @@ const resetForm = () => {
   }
 }
 
+// 查看报告
+const handleView = (report) => {
+  console.log('查看报告:', report)
+  // 这里可以打开查看对话框
+}
+
+// 编辑报告
+const handleEdit = (report) => {
+  console.log('编辑报告:', report)
+  // 这里可以打开编辑对话框
+}
+
+// 分页处理
+const handleSizeChange = (size) => {
+  pageSize.value = size
+  console.log('每页条数:', size)
+  // 这里可以调用API获取数据
+}
+
+const handleCurrentChange = (current) => {
+  currentPage.value = current
+  console.log('当前页码:', current)
+  // 这里可以调用API获取数据
+}
+
 // 组件挂载时获取数据
 onMounted(() => {
   // 这里可以从API获取报告数据
@@ -153,147 +184,34 @@ onMounted(() => {
 .report-list {
   width: 100%;
 
-  .card {
-    background-color: white;
-    border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    overflow: hidden;
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 
-    .card-header {
-      padding: 16px 20px;
-      border-bottom: 1px solid #f0f0f0;
+    h2 {
+      font-size: 16px;
+      font-weight: 600;
+      color: #333;
+      margin: 0;
+    }
+  }
 
-      h2 {
-        font-size: 16px;
-        font-weight: 600;
-        color: #333;
-        margin: 0;
-      }
+  .card-body {
+    padding: 20px;
+
+    // 搜索表单
+    .search-form {
+      margin-bottom: 24px;
     }
 
-    .card-body {
-      padding: 20px;
-
-      // 搜索表单
-      .search-form {
-        margin-bottom: 24px;
-
-        .form-row {
-          display: flex;
-
-          .form-item {
-            flex: 1;
-            margin-right: 16px;
-
-            &:last-child {
-              margin-right: 0;
-            }
-
-            label {
-              display: block;
-              margin-bottom: 8px;
-              font-size: 14px;
-              font-weight: 500;
-              color: #333;
-            }
-
-            input,
-            select {
-              width: 100%;
-              padding: 8px 12px;
-              border: 1px solid #e8e8e8;
-              border-radius: 4px;
-              font-size: 14px;
-              transition: all 0.3s ease;
-
-              &:focus {
-                outline: none;
-                border-color: #1890FF;
-                box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
-              }
-            }
-
-            &.form-buttons {
-              display: flex;
-              align-items: flex-end;
-
-              button {
-                margin-right: 8px;
-
-                &:last-child {
-                  margin-right: 0;
-                }
-              }
-            }
-          }
-        }
-      }
-
-      // 报告列表
-      .report-table {
-        .table {
-          width: 100%;
-          border-collapse: collapse;
-          margin-bottom: 16px;
-
-          th,
-          td {
-            padding: 12px;
-            text-align: left;
-            border-bottom: 1px solid #f0f0f0;
-          }
-
-          th {
-            font-weight: 500;
-            background-color: #fafafa;
-            color: #333;
-          }
-
-          tr:hover {
-            background-color: #f5f5f5;
-          }
-
-          .status-badge {
-            display: inline-block;
-            padding: 2px 8px;
-            border-radius: 12px;
-            font-size: 12px;
-            font-weight: 500;
-
-            &.pending {
-              background-color: #fff2e8;
-              color: #fa8c16;
-            }
-
-            &.approved {
-              background-color: #f6ffed;
-              color: #52c41a;
-            }
-
-            &.rejected {
-              background-color: #fff2f0;
-              color: #ff4d4f;
-            }
-          }
-
-          .btn-sm {
-            padding: 4px 8px;
-            font-size: 12px;
-          }
-        }
-
-        // 分页
-        .pagination {
-          display: flex;
-          align-items: center;
-          justify-content: flex-end;
-
-          .page-info {
-            margin: 0 16px;
-            font-size: 14px;
-            color: #666;
-          }
-        }
+    // 报告列表
+    .report-table {
+      // 分页
+      .pagination {
+        margin-top: 20px;
+        display: flex;
+        justify-content: flex-end;
       }
     }
   }
@@ -302,30 +220,26 @@ onMounted(() => {
 /* 响应式设计 */
 @media (max-width: 768px) {
   .report-list {
-    .card {
-      .card-body {
-        .search-form {
-          .form-row {
-            flex-direction: column;
+    .card-body {
+      .search-form {
+        .el-form {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
 
-            .form-item {
-              margin-right: 0;
-              margin-bottom: 16px;
-
-              &:last-child {
-                margin-bottom: 0;
-              }
-            }
+          .el-form-item {
+            margin-bottom: 16px;
+            margin-right: 0 !important;
           }
         }
+      }
 
-        .report-table {
-          .table {
-            th,
-            td {
-              padding: 8px;
-              font-size: 12px;
-            }
+      .report-table {
+        .el-table {
+          th,
+          td {
+            padding: 8px;
+            font-size: 12px;
           }
         }
       }

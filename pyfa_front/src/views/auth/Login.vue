@@ -5,54 +5,46 @@
         <h2>个性化培养方案生成系统</h2>
         <p>请登录以访问系统</p>
       </div>
-      <form class="login-form" @submit.prevent="handleLogin">
-        <div class="form-item">
-          <label for="username">用户名</label>
-          <div class="input-wrapper">
-            <i class="fas fa-user"></i>
-            <input
-              type="text"
-              id="username"
-              v-model="form.username"
-              placeholder="请输入用户名"
-              required
-            />
-          </div>
-        </div>
-        <div class="form-item">
-          <label for="password">密码</label>
-          <div class="input-wrapper">
-            <i class="fas fa-lock"></i>
-            <input
-              type="password"
-              id="password"
-              v-model="form.password"
-              placeholder="请输入密码"
-              required
-            />
-            <button
-              type="button"
-              class="toggle-password"
-              @click="togglePassword"
-            >
-              <i :class="showPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
-            </button>
-          </div>
-        </div>
+      <el-form 
+        class="login-form" 
+        :model="form" 
+        @submit.prevent="handleLogin"
+        :rules="rules"
+        ref="loginForm"
+      >
+        <el-form-item label="用户名" prop="username">
+          <el-input
+            v-model="form.username"
+            placeholder="请输入用户名"
+            prefix-icon="el-icon-user"
+            required
+          />
+        </el-form-item>
+        <el-form-item label="密码" prop="password">
+          <el-input
+            v-model="form.password"
+            type="password"
+            placeholder="请输入密码"
+            prefix-icon="el-icon-lock"
+            :show-password="showPassword"
+            required
+          />
+        </el-form-item>
         <div class="form-options">
-          <label class="checkbox">
-            <input type="checkbox" v-model="form.remember" />
-            <span>记住我</span>
-          </label>
+          <el-checkbox v-model="form.remember">记住我</el-checkbox>
           <router-link to="/register" class="register-link">注册账号</router-link>
         </div>
-        <button type="submit" class="login-btn" :disabled="isLoading">
-          <span v-if="!isLoading">登录</span>
-          <span v-else class="loading">
-            <i class="fas fa-spinner fa-spin"></i> 登录中...
-          </span>
-        </button>
-      </form>
+        <el-form-item>
+          <el-button 
+            type="primary" 
+            class="login-btn" 
+            :loading="isLoading"
+            native-type="submit"
+          >
+            登录
+          </el-button>
+        </el-form-item>
+      </el-form>
       <div class="login-footer">
         <p>© 2026 个性化培养方案生成系统</p>
       </div>
@@ -68,6 +60,7 @@ import { login } from '../../api/user'
 
 const router = useRouter()
 const userStore = useUserStore()
+const loginForm = ref(null)
 
 const form = ref({
   username: '',
@@ -78,6 +71,16 @@ const form = ref({
 const showPassword = ref(false)
 const isLoading = ref(false)
 
+// 表单验证规则
+const rules = {
+  username: [
+    { required: true, message: '请输入用户名', trigger: 'blur' }
+  ],
+  password: [
+    { required: true, message: '请输入密码', trigger: 'blur' }
+  ]
+}
+
 // 切换密码可见性
 const togglePassword = () => {
   showPassword.value = !showPassword.value
@@ -86,6 +89,9 @@ const togglePassword = () => {
 // 处理登录
 const handleLogin = async () => {
   try {
+    // 表单验证
+    await loginForm.value.validate()
+    
     isLoading.value = true
     console.log('Login form:', form.value)
     const response = await login(form.value)
@@ -99,6 +105,10 @@ const handleLogin = async () => {
       alert(response.message || '登录失败')
     }
   } catch (error) {
+    if (error.name !== 'Error') {
+      // 表单验证错误
+      return
+    }
     console.error('登录失败:', error)
     alert('登录失败，请检查网络或账号密码')
   } finally {
@@ -149,80 +159,11 @@ const handleLogin = async () => {
   padding: 24px;
 }
 
-.form-item {
-  margin-bottom: 20px;
-
-  label {
-    display: block;
-    margin-bottom: 8px;
-    font-size: 14px;
-    font-weight: 500;
-    color: #333;
-  }
-
-  .input-wrapper {
-    position: relative;
-    display: flex;
-    align-items: center;
-
-    i {
-      position: absolute;
-      left: 12px;
-      color: #999;
-      font-size: 16px;
-    }
-
-    input {
-      width: 100%;
-      padding: 12px 12px 12px 40px;
-      border: 1px solid #e8e8e8;
-      border-radius: 4px;
-      font-size: 14px;
-      transition: all 0.3s ease;
-
-      &:focus {
-        outline: none;
-        border-color: #1890FF;
-        box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
-      }
-    }
-
-    .toggle-password {
-      position: absolute;
-      right: 12px;
-      background: none;
-      border: none;
-      color: #999;
-      cursor: pointer;
-      font-size: 14px;
-
-      &:hover {
-        color: #1890FF;
-      }
-    }
-  }
-}
-
 .form-options {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 24px;
-
-  .checkbox {
-    display: flex;
-    align-items: center;
-    cursor: pointer;
-
-    input {
-      margin-right: 8px;
-    }
-
-    span {
-      font-size: 14px;
-      color: #666;
-    }
-  }
 
   .register-link {
     font-size: 14px;
@@ -237,36 +178,6 @@ const handleLogin = async () => {
 
 .login-btn {
   width: 100%;
-  padding: 12px;
-  background-color: #1890FF;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.3s ease;
-
-  &:hover {
-    background-color: #40a9ff;
-  }
-
-  &:disabled {
-    background-color: #e6f7ff;
-    color: #1890FF;
-    cursor: not-allowed;
-  }
-
-  .loading {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    i {
-      margin-right: 8px;
-      font-size: 14px;
-    }
-  }
 }
 
 .login-footer {
@@ -297,10 +208,6 @@ const handleLogin = async () => {
 
   .login-form {
     padding: 16px;
-  }
-
-  .form-item {
-    margin-bottom: 16px;
   }
 
   .form-options {

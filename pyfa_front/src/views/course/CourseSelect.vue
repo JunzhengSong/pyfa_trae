@@ -1,81 +1,64 @@
 <template>
   <div class="course-select">
-    <div class="card">
-      <div class="card-header">
-        <h2>选择课程</h2>
-      </div>
+    <el-card shadow="hover">
+      <template #header>
+        <div class="card-header">
+          <h2>选择课程</h2>
+        </div>
+      </template>
       <div class="card-body">
         <!-- 课程列表 -->
         <div class="course-list">
-          <table class="table">
-            <thead>
-              <tr>
-                <th>
-                  <input type="checkbox" v-model="selectAll" @change="toggleSelectAll" />
-                </th>
-                <th>课程代码</th>
-                <th>课程名称</th>
-                <th>开课部门</th>
-                <th>课程类型</th>
-                <th>学分</th>
-                <th>课时</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="course in courses" :key="course.id">
-                <td>
-                  <input type="checkbox" v-model="course.selected" @change="updateSelectAll" />
-                </td>
-                <td>{{ course.courseCode }}</td>
-                <td>{{ course.courseName }}</td>
-                <td>{{ course.department }}</td>
-                <td>{{ course.courseType }}</td>
-                <td>{{ course.credit }}</td>
-                <td>{{ course.hours }}</td>
-              </tr>
-            </tbody>
-          </table>
+          <el-table :data="courses" style="width: 100%" border>
+            <el-table-column type="selection" width="55" />
+            <el-table-column prop="courseCode" label="课程代码" width="120" />
+            <el-table-column prop="courseName" label="课程名称" />
+            <el-table-column prop="department" label="开课部门" width="150" />
+            <el-table-column prop="courseType" label="课程类型" width="100" />
+            <el-table-column prop="credit" label="学分" width="80" />
+            <el-table-column prop="hours" label="课时" width="80" />
+          </el-table>
 
           <!-- 分页 -->
           <div class="pagination">
-            <button class="btn btn-outline" :disabled="currentPage === 1" @click="currentPage--">上一页</button>
-            <span class="page-info">第 {{ currentPage }} 页，共 {{ totalPages }} 页</span>
-            <button class="btn btn-outline" :disabled="currentPage === totalPages" @click="currentPage++">下一页</button>
+            <el-pagination
+              v-model:current-page="currentPage"
+              v-model:page-size="pageSize"
+              :page-sizes="[10, 20, 50, 100]"
+              layout="total, sizes, prev, pager, next, jumper"
+              :total="total"
+              @size-change="handleSizeChange"
+              @current-change="handleCurrentChange"
+            />
           </div>
         </div>
 
         <!-- 学分统计 -->
         <div class="credit-summary">
-          <div class="summary-item">
-            <span class="label">已选课程数：</span>
-            <span class="value">{{ selectedCourses.length }}</span>
-          </div>
-          <div class="summary-item">
-            <span class="label">已选学分：</span>
-            <span class="value">{{ totalCredit }}</span>
-          </div>
-          <div class="summary-item">
-            <span class="label">已选课时：</span>
-            <span class="value">{{ totalHours }}</span>
-          </div>
+          <el-descriptions :column="3" border>
+            <el-descriptions-item label="已选课程数">{{ selectedCourses.length }}</el-descriptions-item>
+            <el-descriptions-item label="已选学分">{{ totalCredit }}</el-descriptions-item>
+            <el-descriptions-item label="已选课时">{{ totalHours }}</el-descriptions-item>
+          </el-descriptions>
         </div>
 
         <!-- 操作按钮 -->
         <div class="action-buttons">
-          <button class="btn btn-primary" @click="confirmSelection">
+          <el-button type="primary" @click="confirmSelection">
             确认选择
-          </button>
-          <button class="btn btn-outline" @click="clearSelection">
+          </el-button>
+          <el-button @click="clearSelection">
             清空选择
-          </button>
+          </el-button>
         </div>
       </div>
-    </div>
+    </el-card>
   </div>
 </template>
 
 <script setup>
 import { ref, computed } from 'vue'
+import { ElMessage } from 'element-plus'
 
 const courses = ref([
   {
@@ -131,12 +114,13 @@ const courses = ref([
 ])
 
 const currentPage = ref(1)
-const totalPages = ref(1)
-const selectAll = ref(false)
+const pageSize = ref(10)
+const total = ref(5)
+const multipleSelection = ref([])
 
 // 计算已选课程
 const selectedCourses = computed(() => {
-  return courses.value.filter(course => course.selected)
+  return multipleSelection.value
 })
 
 // 计算总学分
@@ -149,30 +133,34 @@ const totalHours = computed(() => {
   return selectedCourses.value.reduce((total, course) => total + course.hours, 0)
 })
 
-// 切换全选
-const toggleSelectAll = () => {
-  courses.value.forEach(course => {
-    course.selected = selectAll.value
-  })
-}
-
-// 更新全选状态
-const updateSelectAll = () => {
-  selectAll.value = courses.value.every(course => course.selected)
+// 处理选择变化
+const handleSelectionChange = (val) => {
+  multipleSelection.value = val
 }
 
 // 确认选择
 const confirmSelection = () => {
   console.log('确认选择的课程:', selectedCourses.value)
-  alert('课程选择成功')
+  ElMessage.success('课程选择成功')
 }
 
 // 清空选择
 const clearSelection = () => {
-  courses.value.forEach(course => {
-    course.selected = false
-  })
-  selectAll.value = false
+  multipleSelection.value = []
+  // 这里需要调用Table的clearSelection方法
+}
+
+// 分页处理
+const handleSizeChange = (size) => {
+  pageSize.value = size
+  console.log('每页条数:', size)
+  // 这里可以调用API获取数据
+}
+
+const handleCurrentChange = (current) => {
+  currentPage.value = current
+  console.log('当前页码:', current)
+  // 这里可以调用API获取数据
 }
 </script>
 
@@ -180,107 +168,52 @@ const clearSelection = () => {
 .course-select {
   width: 100%;
 
-  .card {
-    background-color: white;
-    border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    overflow: hidden;
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 
-    .card-header {
-      padding: 16px 20px;
-      border-bottom: 1px solid #f0f0f0;
+    h2 {
+      font-size: 16px;
+      font-weight: 600;
+      color: #333;
+      margin: 0;
+    }
+  }
 
-      h2 {
-        font-size: 16px;
-        font-weight: 600;
-        color: #333;
-        margin: 0;
+  .card-body {
+    padding: 20px 0;
+
+    // 课程列表
+    .course-list {
+      margin-bottom: 24px;
+      padding: 0 20px;
+
+      // 分页
+      .pagination {
+        margin-top: 20px;
+        display: flex;
+        justify-content: flex-end;
       }
     }
 
-    .card-body {
-      padding: 20px;
+    // 学分统计
+    .credit-summary {
+      margin-bottom: 24px;
+      padding: 0 20px;
+    }
 
-      // 课程列表
-      .course-list {
-        margin-bottom: 24px;
+    // 操作按钮
+    .action-buttons {
+      padding: 0 20px;
+      display: flex;
+      justify-content: flex-end;
 
-        .table {
-          width: 100%;
-          border-collapse: collapse;
-          margin-bottom: 16px;
+      button {
+        margin-left: 8px;
 
-          th,
-          td {
-            padding: 12px;
-            text-align: left;
-            border-bottom: 1px solid #f0f0f0;
-          }
-
-          th {
-            font-weight: 500;
-            background-color: #fafafa;
-            color: #333;
-          }
-
-          tr:hover {
-            background-color: #f5f5f5;
-          }
-        }
-
-        // 分页
-        .pagination {
-          display: flex;
-          align-items: center;
-          justify-content: flex-end;
-
-          .page-info {
-            margin: 0 16px;
-            font-size: 14px;
-            color: #666;
-          }
-        }
-      }
-
-      // 学分统计
-      .credit-summary {
-        display: flex;
-        margin-bottom: 24px;
-        padding: 16px;
-        background-color: #f5f5f5;
-        border-radius: 4px;
-
-        .summary-item {
-          margin-right: 32px;
-
-          &:last-child {
-            margin-right: 0;
-          }
-
-          .label {
-            font-size: 14px;
-            color: #666;
-          }
-
-          .value {
-            font-size: 14px;
-            font-weight: 500;
-            color: #333;
-          }
-        }
-      }
-
-      // 操作按钮
-      .action-buttons {
-        display: flex;
-        justify-content: flex-end;
-
-        button {
-          margin-left: 8px;
-
-          &:first-child {
-            margin-left: 0;
-          }
+        &:first-child {
+          margin-left: 0;
         }
       }
     }
@@ -290,41 +223,29 @@ const clearSelection = () => {
 /* 响应式设计 */
 @media (max-width: 768px) {
   .course-select {
-    .card {
-      .card-body {
-        .course-list {
-          .table {
-            th,
-            td {
-              padding: 8px;
-              font-size: 12px;
+    .card-body {
+      .credit-summary {
+        :deep(.el-descriptions) {
+          :deep(.el-descriptions__row) {
+            flex-direction: column;
+            align-items: flex-start;
+
+            :deep(.el-descriptions__cell) {
+              margin-bottom: 8px;
             }
           }
         }
+      }
 
-        .credit-summary {
-          flex-direction: column;
+      .action-buttons {
+        flex-direction: column;
 
-          .summary-item {
-            margin-right: 0;
-            margin-bottom: 8px;
+        button {
+          margin-left: 0;
+          margin-bottom: 8px;
 
-            &:last-child {
-              margin-bottom: 0;
-            }
-          }
-        }
-
-        .action-buttons {
-          flex-direction: column;
-
-          button {
-            margin-left: 0;
-            margin-bottom: 8px;
-
-            &:last-child {
-              margin-bottom: 0;
-            }
+          &:last-child {
+            margin-bottom: 0;
           }
         }
       }

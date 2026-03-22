@@ -1,144 +1,87 @@
 <template>
   <div class="student-manage">
-    <div class="card">
-      <div class="card-header">
-        <h2>学生信息管理</h2>
-        <button class="btn btn-primary" @click="openAddModal">
-          <i class="fas fa-plus"></i> 添加学生
-        </button>
-      </div>
+    <el-card shadow="hover">
+      <template #header>
+        <div class="card-header">
+          <h2>学生信息管理</h2>
+          <el-button type="primary" @click="openAddModal">
+            <el-icon><i class="el-icon-plus"></i></el-icon> 添加学生
+          </el-button>
+        </div>
+      </template>
       <div class="card-body">
         <!-- 学生列表 -->
         <div class="student-list">
-          <table class="table">
-            <thead>
-              <tr>
-                <th>学号</th>
-                <th>姓名</th>
-                <th>学院</th>
-                <th>专业</th>
-                <th>班级</th>
-                <th>导师</th>
-                <th>操作</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="student in students" :key="student.id">
-                <td>{{ student.number }}</td>
-                <td>{{ student.name }}</td>
-                <td>{{ student.school }}</td>
-                <td>{{ student.major }}</td>
-                <td>{{ student.class }}</td>
-                <td>{{ student.supervisor }}</td>
-                <td>
-                  <button class="btn btn-primary btn-sm" @click="openEditModal(student)">
-                    编辑
-                  </button>
-                  <button class="btn btn-error btn-sm ml-1" @click="deleteStudent(student.id)">
-                    删除
-                  </button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+          <el-table :data="students" style="width: 100%" border>
+            <el-table-column prop="number" label="学号" width="120" />
+            <el-table-column prop="name" label="姓名" width="100" />
+            <el-table-column prop="school" label="学院" width="150" />
+            <el-table-column prop="major" label="专业" />
+            <el-table-column prop="class" label="班级" width="100" />
+            <el-table-column prop="supervisor" label="导师" width="100" />
+            <el-table-column label="操作" width="150" fixed="right">
+              <template #default="scope">
+                <el-button type="primary" size="small" @click="openEditModal(scope.row)">编辑</el-button>
+                <el-button type="danger" size="small" @click="deleteStudent(scope.row.id)">删除</el-button>
+              </template>
+            </el-table-column>
+          </el-table>
 
           <!-- 分页 -->
           <div class="pagination">
-            <button class="btn btn-outline" :disabled="currentPage === 1" @click="currentPage--">上一页</button>
-            <span class="page-info">第 {{ currentPage }} 页，共 {{ totalPages }} 页</span>
-            <button class="btn btn-outline" :disabled="currentPage === totalPages" @click="currentPage++">下一页</button>
+            <el-pagination
+              v-model:current-page="currentPage"
+              v-model:page-size="pageSize"
+              :page-sizes="[10, 20, 50, 100]"
+              layout="total, sizes, prev, pager, next, jumper"
+              :total="total"
+              @size-change="handleSizeChange"
+              @current-change="handleCurrentChange"
+            />
           </div>
         </div>
       </div>
-    </div>
+    </el-card>
 
-    <!-- 添加/编辑学生模态框 -->
-    <div class="modal" v-if="showModal">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h3>{{ isEdit ? '编辑学生' : '添加学生' }}</h3>
-          <button class="close-btn" @click="closeModal">
-            <i class="fas fa-times"></i>
-          </button>
-        </div>
-        <div class="modal-body">
-          <form @submit.prevent="saveStudent">
-            <div class="form-item">
-              <label for="number">学号</label>
-              <input
-                type="text"
-                id="number"
-                v-model="form.number"
-                placeholder="请输入学号"
-                required
-              />
-            </div>
-            <div class="form-item">
-              <label for="name">姓名</label>
-              <input
-                type="text"
-                id="name"
-                v-model="form.name"
-                placeholder="请输入姓名"
-                required
-              />
-            </div>
-            <div class="form-item">
-              <label for="school">学院</label>
-              <input
-                type="text"
-                id="school"
-                v-model="form.school"
-                placeholder="请输入学院"
-                required
-              />
-            </div>
-            <div class="form-item">
-              <label for="major">专业</label>
-              <input
-                type="text"
-                id="major"
-                v-model="form.major"
-                placeholder="请输入专业"
-                required
-              />
-            </div>
-            <div class="form-item">
-              <label for="class">班级</label>
-              <input
-                type="text"
-                id="class"
-                v-model="form.class"
-                placeholder="请输入班级"
-                required
-              />
-            </div>
-            <div class="form-item">
-              <label for="supervisor">导师</label>
-              <input
-                type="text"
-                id="supervisor"
-                v-model="form.supervisor"
-                placeholder="请输入导师姓名"
-              />
-            </div>
-            <div class="form-buttons">
-              <button type="button" class="btn btn-outline" @click="closeModal">
-                取消
-              </button>
-              <button type="submit" class="btn btn-primary">
-                保存
-              </button>
-            </div>
-          </form>
-        </div>
-      </div>
-    </div>
+    <!-- 添加/编辑学生对话框 -->
+    <el-dialog
+      v-model="showModal"
+      :title="isEdit ? '编辑学生' : '添加学生'"
+      width="500px"
+    >
+      <el-form :model="form" :rules="rules" ref="studentForm" label-width="80px">
+        <el-form-item label="学号" prop="number">
+          <el-input v-model="form.number" placeholder="请输入学号" />
+        </el-form-item>
+        <el-form-item label="姓名" prop="name">
+          <el-input v-model="form.name" placeholder="请输入姓名" />
+        </el-form-item>
+        <el-form-item label="学院" prop="school">
+          <el-input v-model="form.school" placeholder="请输入学院" />
+        </el-form-item>
+        <el-form-item label="专业" prop="major">
+          <el-input v-model="form.major" placeholder="请输入专业" />
+        </el-form-item>
+        <el-form-item label="班级" prop="class">
+          <el-input v-model="form.class" placeholder="请输入班级" />
+        </el-form-item>
+        <el-form-item label="导师" prop="supervisor">
+          <el-input v-model="form.supervisor" placeholder="请输入导师姓名" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="closeModal">取消</el-button>
+          <el-button type="primary" @click="saveStudent">保存</el-button>
+        </span>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script setup>
 import { ref } from 'vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
 
 const students = ref([
   {
@@ -171,9 +114,12 @@ const students = ref([
 ])
 
 const currentPage = ref(1)
-const totalPages = ref(1)
+const pageSize = ref(10)
+const total = ref(3)
 const showModal = ref(false)
 const isEdit = ref(false)
+const studentForm = ref(null)
+
 const form = ref({
   number: '',
   name: '',
@@ -182,6 +128,25 @@ const form = ref({
   class: '',
   supervisor: ''
 })
+
+// 表单验证规则
+const rules = {
+  number: [
+    { required: true, message: '请输入学号', trigger: 'blur' }
+  ],
+  name: [
+    { required: true, message: '请输入姓名', trigger: 'blur' }
+  ],
+  school: [
+    { required: true, message: '请输入学院', trigger: 'blur' }
+  ],
+  major: [
+    { required: true, message: '请输入专业', trigger: 'blur' }
+  ],
+  class: [
+    { required: true, message: '请输入班级', trigger: 'blur' }
+  ]
+}
 
 // 打开添加模态框
 const openAddModal = () => {
@@ -210,33 +175,60 @@ const closeModal = () => {
 }
 
 // 保存学生
-const saveStudent = () => {
-  console.log('保存学生:', form.value)
-  // 这里可以调用API保存学生
-  if (isEdit.value) {
-    // 编辑学生
-    const index = students.value.findIndex(student => student.id === form.value.id)
-    if (index !== -1) {
-      students.value[index] = { ...form.value }
+const saveStudent = async () => {
+  try {
+    // 表单验证
+    await studentForm.value.validate()
+    
+    console.log('保存学生:', form.value)
+    // 这里可以调用API保存学生
+    if (isEdit.value) {
+      // 编辑学生
+      const index = students.value.findIndex(student => student.id === form.value.id)
+      if (index !== -1) {
+        students.value[index] = { ...form.value }
+      }
+    } else {
+      // 添加学生
+      const newStudent = {
+        ...form.value,
+        id: students.value.length + 1
+      }
+      students.value.push(newStudent)
     }
-  } else {
-    // 添加学生
-    const newStudent = {
-      ...form.value,
-      id: students.value.length + 1
-    }
-    students.value.push(newStudent)
+    closeModal()
+    ElMessage.success('学生信息保存成功')
+  } catch (error) {
+    // 表单验证错误
+    return
   }
-  closeModal()
-  alert('学生信息保存成功')
 }
 
 // 删除学生
 const deleteStudent = (id) => {
-  if (confirm('确定要删除这个学生吗？')) {
+  ElMessageBox.confirm('确定要删除这个学生吗？', '删除确认', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
+  }).then(() => {
     students.value = students.value.filter(student => student.id !== id)
-    alert('学生删除成功')
-  }
+    ElMessage.success('学生删除成功')
+  }).catch(() => {
+    // 取消删除
+  })
+}
+
+// 分页处理
+const handleSizeChange = (size) => {
+  pageSize.value = size
+  console.log('每页条数:', size)
+  // 这里可以调用API获取数据
+}
+
+const handleCurrentChange = (current) => {
+  currentPage.value = current
+  console.log('当前页码:', current)
+  // 这里可以调用API获取数据
 }
 </script>
 
@@ -244,175 +236,31 @@ const deleteStudent = (id) => {
 .student-manage {
   width: 100%;
 
-  .card {
-    background-color: white;
-    border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    overflow: hidden;
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 16px 20px;
-      border-bottom: 1px solid #f0f0f0;
-
-      h2 {
-        font-size: 16px;
-        font-weight: 600;
-        color: #333;
-        margin: 0;
-      }
-
-      button {
-        display: flex;
-        align-items: center;
-
-        i {
-          margin-right: 8px;
-        }
-      }
-    }
-
-    .card-body {
-      padding: 20px;
-
-      // 学生列表
-      .student-list {
-        .table {
-          width: 100%;
-          border-collapse: collapse;
-          margin-bottom: 16px;
-
-          th,
-          td {
-            padding: 12px;
-            text-align: left;
-            border-bottom: 1px solid #f0f0f0;
-          }
-
-          th {
-            font-weight: 500;
-            background-color: #fafafa;
-            color: #333;
-          }
-
-          tr:hover {
-            background-color: #f5f5f5;
-          }
-
-          .btn-sm {
-            padding: 4px 8px;
-            font-size: 12px;
-          }
-        }
-
-        // 分页
-        .pagination {
-          display: flex;
-          align-items: center;
-          justify-content: flex-end;
-
-          .page-info {
-            margin: 0 16px;
-            font-size: 14px;
-            color: #666;
-          }
-        }
-      }
+    h2 {
+      font-size: 16px;
+      font-weight: 600;
+      color: #333;
+      margin: 0;
     }
   }
 
-  // 模态框
-  .modal {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background-color: rgba(0, 0, 0, 0.5);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 1000;
+  .card-body {
+    padding: 20px 0;
 
-    .modal-content {
-      background-color: white;
-      border-radius: 8px;
-      width: 100%;
-      max-width: 500px;
-      overflow: hidden;
+    // 学生列表
+    .student-list {
+      padding: 0 20px;
 
-      .modal-header {
+      // 分页
+      .pagination {
+        margin-top: 20px;
         display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 16px 20px;
-        border-bottom: 1px solid #f0f0f0;
-
-        h3 {
-          font-size: 16px;
-          font-weight: 600;
-          color: #333;
-          margin: 0;
-        }
-
-        .close-btn {
-          background: none;
-          border: none;
-          font-size: 18px;
-          color: #999;
-          cursor: pointer;
-
-          &:hover {
-            color: #333;
-          }
-        }
-      }
-
-      .modal-body {
-        padding: 20px;
-
-        .form-item {
-          margin-bottom: 16px;
-
-          label {
-            display: block;
-            margin-bottom: 8px;
-            font-size: 14px;
-            font-weight: 500;
-            color: #333;
-          }
-
-          input {
-            width: 100%;
-            padding: 8px 12px;
-            border: 1px solid #e8e8e8;
-            border-radius: 4px;
-            font-size: 14px;
-            transition: all 0.3s ease;
-
-            &:focus {
-              outline: none;
-              border-color: #1890FF;
-              box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
-            }
-          }
-        }
-
-        .form-buttons {
-          display: flex;
-          justify-content: flex-end;
-          margin-top: 24px;
-
-          button {
-            margin-left: 8px;
-
-            &:first-child {
-              margin-left: 0;
-            }
-          }
-        }
+        justify-content: flex-end;
       }
     }
   }
@@ -421,24 +269,15 @@ const deleteStudent = (id) => {
 /* 响应式设计 */
 @media (max-width: 768px) {
   .student-manage {
-    .card {
-      .card-body {
-        .student-list {
-          .table {
-            th,
-            td {
-              padding: 8px;
-              font-size: 12px;
-            }
+    .card-body {
+      .student-list {
+        .el-table {
+          th,
+          td {
+            padding: 8px;
+            font-size: 12px;
           }
         }
-      }
-    }
-
-    .modal {
-      .modal-content {
-        margin: 20px;
-        max-width: none;
       }
     }
   }

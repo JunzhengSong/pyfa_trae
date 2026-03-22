@@ -5,127 +5,90 @@
         <h2>注册账号</h2>
         <p>创建新账号以访问系统</p>
       </div>
-      <form class="register-form" @submit.prevent="handleRegister">
-        <div class="form-item">
-          <label for="username">用户名</label>
-          <div class="input-wrapper">
-            <i class="fas fa-user"></i>
-            <input
-              type="text"
-              id="username"
-              v-model="form.username"
-              placeholder="请输入用户名"
-              required
-            />
-          </div>
-        </div>
-        <div class="form-item">
-          <label for="password">密码</label>
-          <div class="input-wrapper">
-            <i class="fas fa-lock"></i>
-            <input
-              type="password"
-              id="password"
-              v-model="form.password"
-              placeholder="请输入密码"
-              required
-            />
-            <button
-              type="button"
-              class="toggle-password"
-              @click="togglePassword('password')"
-            >
-              <i :class="showPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
-            </button>
-          </div>
+      <el-form 
+        class="register-form" 
+        :model="form" 
+        @submit.prevent="handleRegister"
+        :rules="rules"
+        ref="registerForm"
+      >
+        <el-form-item label="用户名" prop="username">
+          <el-input
+            v-model="form.username"
+            placeholder="请输入用户名"
+            prefix-icon="el-icon-user"
+            required
+          />
+        </el-form-item>
+        <el-form-item label="密码" prop="password">
+          <el-input
+            v-model="form.password"
+            type="password"
+            placeholder="请输入密码"
+            prefix-icon="el-icon-lock"
+            :show-password="showPassword"
+            required
+          />
           <div class="password-strength" v-if="form.password">
             <div class="strength-bar" :class="passwordStrengthClass"></div>
             <span class="strength-text">{{ passwordStrengthText }}</span>
           </div>
-        </div>
-        <div class="form-item">
-          <label for="confirmPassword">确认密码</label>
-          <div class="input-wrapper">
-            <i class="fas fa-lock"></i>
-            <input
-              type="password"
-              id="confirmPassword"
-              v-model="form.confirmPassword"
-              placeholder="请确认密码"
-              required
-            />
-            <button
-              type="button"
-              class="toggle-password"
-              @click="togglePassword('confirmPassword')"
-            >
-              <i :class="showConfirmPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
-            </button>
-          </div>
-          <div class="error" v-if="form.confirmPassword && form.password !== form.confirmPassword">
-            两次输入的密码不一致
-          </div>
-        </div>
-        <div class="form-item">
-          <label for="name">姓名</label>
-          <div class="input-wrapper">
-            <i class="fas fa-user"></i>
-            <input
-              type="text"
-              id="name"
-              v-model="form.name"
-              placeholder="请输入姓名"
-              required
-            />
-          </div>
-        </div>
-        <div class="form-item">
-          <label for="email">邮箱</label>
-          <div class="input-wrapper">
-            <i class="fas fa-envelope"></i>
-            <input
-              type="email"
-              id="email"
-              v-model="form.email"
-              placeholder="请输入邮箱"
-              required
-            />
-          </div>
-        </div>
-        <div class="form-item">
-          <label for="school">学院</label>
-          <div class="input-wrapper">
-            <i class="fas fa-university"></i>
-            <input
-              type="text"
-              id="school"
-              v-model="form.school"
-              placeholder="请输入学院"
-            />
-          </div>
-        </div>
-        <div class="form-item">
-          <label for="team">团队</label>
-          <div class="input-wrapper">
-            <i class="fas fa-users"></i>
-            <input
-              type="text"
-              id="team"
-              v-model="form.team"
-              placeholder="请输入团队"
-            />
-          </div>
-        </div>
-        <button type="submit" class="register-btn" :disabled="isLoading || !isFormValid">
-          <span v-if="!isLoading">注册</span>
-          <span v-else class="loading">
-            <i class="fas fa-spinner fa-spin"></i> 注册中...
-          </span>
-        </button>
+        </el-form-item>
+        <el-form-item label="确认密码" prop="confirmPassword">
+          <el-input
+            v-model="form.confirmPassword"
+            type="password"
+            placeholder="请确认密码"
+            prefix-icon="el-icon-lock"
+            :show-password="showConfirmPassword"
+            required
+          />
+        </el-form-item>
+        <el-form-item label="姓名" prop="name">
+          <el-input
+            v-model="form.name"
+            placeholder="请输入姓名"
+            prefix-icon="el-icon-user"
+            required
+          />
+        </el-form-item>
+        <el-form-item label="邮箱" prop="email">
+          <el-input
+            v-model="form.email"
+            type="email"
+            placeholder="请输入邮箱"
+            prefix-icon="el-icon-message"
+            required
+          />
+        </el-form-item>
+        <el-form-item label="学院" prop="school">
+          <el-input
+            v-model="form.school"
+            placeholder="请输入学院"
+            prefix-icon="el-icon-office-building"
+          />
+        </el-form-item>
+        <el-form-item label="团队" prop="team">
+          <el-input
+            v-model="form.team"
+            placeholder="请输入团队"
+            prefix-icon="el-icon-s-grid"
+          />
+        </el-form-item>
+        <el-form-item>
+          <el-button 
+            type="primary" 
+            class="register-btn" 
+            :loading="isLoading"
+            native-type="submit"
+          >
+            注册
+          </el-button>
+        </el-form-item>
         <div class="login-link">
           已有账号？ <router-link to="/login">立即登录</router-link>
         </div>
-      </form>
+      </el-form>
       <div class="register-footer">
         <p>© 2026 个性化培养方案生成系统</p>
       </div>
@@ -139,6 +102,7 @@ import { useRouter } from 'vue-router'
 import { register } from '../../api/user'
 
 const router = useRouter()
+const registerForm = ref(null)
 
 const form = ref({
   username: '',
@@ -154,13 +118,34 @@ const showPassword = ref(false)
 const showConfirmPassword = ref(false)
 const isLoading = ref(false)
 
-// 切换密码可见性
-const togglePassword = (type) => {
-  if (type === 'password') {
-    showPassword.value = !showPassword.value
-  } else if (type === 'confirmPassword') {
-    showConfirmPassword.value = !showConfirmPassword.value
-  }
+// 表单验证规则
+const rules = {
+  username: [
+    { required: true, message: '请输入用户名', trigger: 'blur' }
+  ],
+  password: [
+    { required: true, message: '请输入密码', trigger: 'blur' }
+  ],
+  confirmPassword: [
+    { required: true, message: '请确认密码', trigger: 'blur' },
+    {
+      validator: (rule, value, callback) => {
+        if (value !== form.value.password) {
+          callback(new Error('两次输入的密码不一致'))
+        } else {
+          callback()
+        }
+      },
+      trigger: 'blur'
+    }
+  ],
+  name: [
+    { required: true, message: '请输入姓名', trigger: 'blur' }
+  ],
+  email: [
+    { required: true, message: '请输入邮箱', trigger: 'blur' },
+    { type: 'email', message: '请输入正确的邮箱格式', trigger: 'blur' }
+  ]
 }
 
 // 计算密码强度
@@ -182,26 +167,12 @@ const passwordStrengthText = computed(() => {
   return '密码强度：强'
 })
 
-// 表单验证
-const isFormValid = computed(() => {
-  return (
-    form.value.username &&
-    form.value.password &&
-    form.value.confirmPassword &&
-    form.value.name &&
-    form.value.email &&
-    form.value.password === form.value.confirmPassword
-  )
-})
-
 // 处理注册
 const handleRegister = async () => {
-  if (!isFormValid.value) {
-    alert('请检查表单填写是否正确')
-    return
-  }
-
   try {
+    // 表单验证
+    await registerForm.value.validate()
+    
     isLoading.value = true
     const response = await register({
       username: form.value.username,
@@ -219,6 +190,10 @@ const handleRegister = async () => {
       alert(response.message || '注册失败')
     }
   } catch (error) {
+    if (error.name !== 'Error') {
+      // 表单验证错误
+      return
+    }
     console.error('注册失败:', error)
     alert('注册失败，请检查网络或账号是否已存在')
   } finally {
@@ -269,129 +244,39 @@ const handleRegister = async () => {
   padding: 24px;
 }
 
-.form-item {
-  margin-bottom: 20px;
+.password-strength {
+  margin-top: 8px;
 
-  label {
-    display: block;
-    margin-bottom: 8px;
-    font-size: 14px;
-    font-weight: 500;
-    color: #333;
-  }
+  .strength-bar {
+    height: 4px;
+    border-radius: 2px;
+    margin-bottom: 4px;
 
-  .input-wrapper {
-    position: relative;
-    display: flex;
-    align-items: center;
-
-    i {
-      position: absolute;
-      left: 12px;
-      color: #999;
-      font-size: 16px;
+    &.weak {
+      background-color: #ff4d4f;
+      width: 33%;
     }
 
-    input {
+    &.medium {
+      background-color: #faad14;
+      width: 66%;
+    }
+
+    &.strong {
+      background-color: #52c41a;
       width: 100%;
-      padding: 12px 12px 12px 40px;
-      border: 1px solid #e8e8e8;
-      border-radius: 4px;
-      font-size: 14px;
-      transition: all 0.3s ease;
-
-      &:focus {
-        outline: none;
-        border-color: #1890FF;
-        box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
-      }
-    }
-
-    .toggle-password {
-      position: absolute;
-      right: 12px;
-      background: none;
-      border: none;
-      color: #999;
-      cursor: pointer;
-      font-size: 14px;
-
-      &:hover {
-        color: #1890FF;
-      }
     }
   }
 
-  .password-strength {
-    margin-top: 8px;
-
-    .strength-bar {
-      height: 4px;
-      border-radius: 2px;
-      margin-bottom: 4px;
-
-      &.weak {
-        background-color: #ff4d4f;
-        width: 33%;
-      }
-
-      &.medium {
-        background-color: #faad14;
-        width: 66%;
-      }
-
-      &.strong {
-        background-color: #52c41a;
-        width: 100%;
-      }
-    }
-
-    .strength-text {
-      font-size: 12px;
-      color: #666;
-    }
-  }
-
-  .error {
-    margin-top: 4px;
+  .strength-text {
     font-size: 12px;
-    color: #ff4d4f;
+    color: #666;
   }
 }
 
 .register-btn {
   width: 100%;
-  padding: 12px;
-  background-color: #1890FF;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.3s ease;
   margin-bottom: 16px;
-
-  &:hover {
-    background-color: #40a9ff;
-  }
-
-  &:disabled {
-    background-color: #e6f7ff;
-    color: #1890FF;
-    cursor: not-allowed;
-  }
-
-  .loading {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    i {
-      margin-right: 8px;
-      font-size: 14px;
-    }
-  }
 }
 
 .login-link {
@@ -437,10 +322,6 @@ const handleRegister = async () => {
 
   .register-form {
     padding: 16px;
-  }
-
-  .form-item {
-    margin-bottom: 16px;
   }
 
   .register-btn {

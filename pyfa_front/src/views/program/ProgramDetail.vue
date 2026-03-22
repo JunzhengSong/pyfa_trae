@@ -1,120 +1,103 @@
 <template>
   <div class="program-detail">
-    <div class="card">
-      <div class="card-header">
-        <h2>培养方案详情</h2>
-        <div class="header-actions">
-          <button class="btn btn-primary" @click="downloadProgram">
-            <i class="fas fa-download"></i> 下载方案
-          </button>
-          <button class="btn btn-outline ml-1" @click="printProgram">
-            <i class="fas fa-print"></i> 打印方案
-          </button>
+    <el-card shadow="hover">
+      <template #header>
+        <div class="card-header">
+          <h2>培养方案详情</h2>
+          <div class="header-actions">
+            <el-button type="primary" @click="downloadProgram">
+              <el-icon><i class="el-icon-download"></i></el-icon> 下载方案
+            </el-button>
+            <el-button @click="printProgram">
+              <el-icon><i class="el-icon-printer"></i></el-icon> 打印方案
+            </el-button>
+          </div>
         </div>
-      </div>
+      </template>
       <div class="card-body">
         <div class="program-info">
           <div class="info-section">
             <h3>基本信息</h3>
-            <div class="info-grid">
-              <div class="info-item">
-                <label>方案ID:</label>
-                <span>{{ program.id }}</span>
-              </div>
-              <div class="info-item">
-                <label>学生ID:</label>
-                <span>{{ program.studentId }}</span>
-              </div>
-              <div class="info-item">
-                <label>学生姓名:</label>
-                <span>{{ program.studentName }}</span>
-              </div>
-              <div class="info-item">
-                <label>专业:</label>
-                <span>{{ program.major }}</span>
-              </div>
-              <div class="info-item">
-                <label>年级:</label>
-                <span>{{ program.grade }}</span>
-              </div>
-              <div class="info-item">
-                <label>生成日期:</label>
-                <span>{{ program.generateDate }}</span>
-              </div>
-            </div>
+            <el-descriptions border :column="3">
+              <el-descriptions-item label="方案ID">{{ program.id }}</el-descriptions-item>
+              <el-descriptions-item label="学生ID">{{ program.studentId }}</el-descriptions-item>
+              <el-descriptions-item label="学生姓名">{{ program.studentName }}</el-descriptions-item>
+              <el-descriptions-item label="专业">{{ program.major }}</el-descriptions-item>
+              <el-descriptions-item label="年级">{{ program.grade }}</el-descriptions-item>
+              <el-descriptions-item label="生成日期">{{ program.generateDate }}</el-descriptions-item>
+            </el-descriptions>
           </div>
 
           <div class="info-section">
             <h3>个性化分析</h3>
-            <div class="analysis-content">
-              <div class="analysis-item">
-                <label>兴趣爱好:</label>
-                <p>{{ program.interests }}</p>
-              </div>
-              <div class="analysis-item">
-                <label>职业目标:</label>
-                <p>{{ program.careerGoals }}</p>
-              </div>
-            </div>
+            <el-descriptions border :column="1">
+              <el-descriptions-item label="兴趣爱好">{{ program.interests }}</el-descriptions-item>
+              <el-descriptions-item label="职业目标">{{ program.careerGoals }}</el-descriptions-item>
+            </el-descriptions>
           </div>
 
           <div class="info-section">
             <h3>推荐课程</h3>
             <div class="course-list">
-              <div class="course-category" v-for="category in program.courseCategories" :key="category.name">
-                <h4>{{ category.name }}</h4>
-                <table class="table">
-                  <thead>
-                    <tr>
-                      <th>课程名称</th>
-                      <th>学分</th>
-                      <th>课程类型</th>
-                      <th>学期</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr v-for="course in category.courses" :key="course.id">
-                      <td>{{ course.name }}</td>
-                      <td>{{ course.credit }}</td>
-                      <td>{{ course.type }}</td>
-                      <td>{{ course.semester }}</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
+              <el-card v-for="category in program.courseCategories" :key="category.name" shadow="hover" class="course-category">
+                <template #header>
+                  <h4>{{ category.name }}</h4>
+                </template>
+                <el-table :data="category.courses" style="width: 100%" border>
+                  <el-table-column prop="name" label="课程名称" />
+                  <el-table-column prop="credit" label="学分" width="80" />
+                  <el-table-column prop="type" label="课程类型" width="100" />
+                  <el-table-column prop="semester" label="学期" width="100" />
+                </el-table>
+              </el-card>
             </div>
           </div>
 
           <div class="info-section">
             <h3>学分统计</h3>
             <div class="credit-summary">
-              <div class="credit-item">
-                <label>总学分:</label>
-                <span>{{ program.totalCredits }} 学分</span>
-              </div>
-              <div class="credit-item">
-                <label>必修课学分:</label>
-                <span>{{ program.requiredCredits }} 学分</span>
-              </div>
-              <div class="credit-item">
-                <label>选修课学分:</label>
-                <span>{{ program.electiveCredits }} 学分</span>
-              </div>
-              <div class="credit-item">
-                <label>实践课学分:</label>
-                <span>{{ program.practicalCredits }} 学分</span>
-              </div>
+              <el-row :gutter="20">
+                <el-col :span="6">
+                  <el-statistic :value="program.totalCredits" label="总学分">
+                    <template #suffix>
+                      <span>学分</span>
+                    </template>
+                  </el-statistic>
+                </el-col>
+                <el-col :span="6">
+                  <el-statistic :value="program.requiredCredits" label="必修课学分">
+                    <template #suffix>
+                      <span>学分</span>
+                    </template>
+                  </el-statistic>
+                </el-col>
+                <el-col :span="6">
+                  <el-statistic :value="program.electiveCredits" label="选修课学分">
+                    <template #suffix>
+                      <span>学分</span>
+                    </template>
+                  </el-statistic>
+                </el-col>
+                <el-col :span="6">
+                  <el-statistic :value="program.practicalCredits" label="实践课学分">
+                    <template #suffix>
+                      <span>学分</span>
+                    </template>
+                  </el-statistic>
+                </el-col>
+              </el-row>
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </el-card>
   </div>
 </template>
 
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
+import { ElMessage } from 'element-plus'
 
 const route = useRoute()
 const programId = route.params.id
@@ -176,7 +159,7 @@ const program = ref({
 const downloadProgram = () => {
   console.log('下载培养方案')
   // 这里可以调用API下载培养方案
-  alert('培养方案下载功能开发中')
+  ElMessage.info('培养方案下载功能开发中')
 }
 
 // 打印培养方案
@@ -196,170 +179,64 @@ onMounted(() => {
 .program-detail {
   width: 100%;
 
-  .card {
-    background-color: white;
-    border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    overflow: hidden;
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 
-    .card-header {
+    h2 {
+      font-size: 16px;
+      font-weight: 600;
+      color: #333;
+      margin: 0;
+    }
+
+    .header-actions {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 16px 20px;
-      border-bottom: 1px solid #f0f0f0;
 
-      h2 {
-        font-size: 16px;
-        font-weight: 600;
-        color: #333;
-        margin: 0;
-      }
+      .el-button {
+        margin-left: 8px;
 
-      .header-actions {
-        display: flex;
-
-        button {
-          display: flex;
-          align-items: center;
-          margin-left: 8px;
-
-          &:first-child {
-            margin-left: 0;
-          }
-
-          i {
-            margin-right: 8px;
-          }
+        &:first-child {
+          margin-left: 0;
         }
       }
     }
+  }
 
-    .card-body {
-      padding: 20px;
+  .card-body {
+    padding: 20px;
 
-      .program-info {
-        .info-section {
-          margin-bottom: 32px;
+    .program-info {
+      .info-section {
+        margin-bottom: 32px;
 
-          h3 {
-            font-size: 16px;
-            font-weight: 600;
-            color: #333;
-            margin: 0 0 16px 0;
-            padding-bottom: 8px;
-            border-bottom: 1px solid #f0f0f0;
-          }
+        h3 {
+          font-size: 16px;
+          font-weight: 600;
+          color: #333;
+          margin: 0 0 16px 0;
+          padding-bottom: 8px;
+          border-bottom: 1px solid #f0f0f0;
+        }
 
-          // 基本信息网格
-          .info-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-            gap: 16px;
+        // 课程列表
+        .course-list {
+          .course-category {
+            margin-bottom: 24px;
 
-            .info-item {
-              display: flex;
-              flex-direction: column;
-
-              label {
-                font-size: 14px;
-                font-weight: 500;
-                color: #666;
-                margin-bottom: 4px;
-              }
-
-              span {
-                font-size: 14px;
-                color: #333;
-              }
+            h4 {
+              font-size: 14px;
+              font-weight: 600;
+              color: #333;
+              margin: 0;
             }
           }
+        }
 
-          // 分析内容
-          .analysis-content {
-            .analysis-item {
-              margin-bottom: 16px;
-
-              label {
-                font-size: 14px;
-                font-weight: 500;
-                color: #666;
-                margin-bottom: 4px;
-                display: block;
-              }
-
-              p {
-                font-size: 14px;
-                color: #333;
-                margin: 0;
-                line-height: 1.5;
-              }
-            }
-          }
-
-          // 课程列表
-          .course-list {
-            .course-category {
-              margin-bottom: 24px;
-
-              h4 {
-                font-size: 14px;
-                font-weight: 600;
-                color: #333;
-                margin: 0 0 12px 0;
-              }
-
-              .table {
-                width: 100%;
-                border-collapse: collapse;
-
-                th,
-                td {
-                  padding: 12px;
-                  text-align: left;
-                  border-bottom: 1px solid #f0f0f0;
-                }
-
-                th {
-                  font-weight: 500;
-                  background-color: #fafafa;
-                  color: #333;
-                }
-
-                tr:hover {
-                  background-color: #f5f5f5;
-                }
-              }
-            }
-          }
-
-          // 学分统计
-          .credit-summary {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-            gap: 16px;
-
-            .credit-item {
-              display: flex;
-              flex-direction: column;
-              padding: 16px;
-              background-color: #fafafa;
-              border-radius: 8px;
-
-              label {
-                font-size: 14px;
-                font-weight: 500;
-                color: #666;
-                margin-bottom: 4px;
-              }
-
-              span {
-                font-size: 16px;
-                font-weight: 600;
-                color: #1890FF;
-              }
-            }
-          }
+        // 学分统计
+        .credit-summary {
+          margin-top: 16px;
         }
       }
     }
@@ -369,25 +246,37 @@ onMounted(() => {
 /* 响应式设计 */
 @media (max-width: 768px) {
   .program-detail {
-    .card {
-      .card-body {
-        padding: 16px;
+    .card-body {
+      padding: 16px;
 
-        .program-info {
-          .info-section {
-            .info-grid,
-            .credit-summary {
-              grid-template-columns: 1fr;
+      .program-info {
+        .info-section {
+          .el-descriptions {
+            :deep(.el-descriptions__item) {
+              font-size: 12px;
             }
+          }
 
-            .course-list {
-              .course-category {
-                .table {
-                  th,
-                  td {
-                    padding: 8px;
-                    font-size: 12px;
-                  }
+          .course-list {
+            .course-category {
+              .el-table {
+                th,
+                td {
+                  padding: 8px;
+                  font-size: 12px;
+                }
+              }
+            }
+          }
+
+          .credit-summary {
+            .el-row {
+              .el-col {
+                :deep(.el-statistic__content) {
+                  font-size: 16px;
+                }
+                :deep(.el-statistic__label) {
+                  font-size: 12px;
                 }
               }
             }

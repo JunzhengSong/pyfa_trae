@@ -1,109 +1,100 @@
 <template>
   <div class="course-search">
-    <div class="card">
-      <div class="card-header">
-        <h2>课程查询</h2>
-      </div>
+    <el-card shadow="hover">
+      <template #header>
+        <div class="card-header">
+          <h2>课程查询</h2>
+        </div>
+      </template>
       <div class="card-body">
         <!-- 搜索表单 -->
-        <div class="search-form">
-          <div class="form-row">
-            <div class="form-item">
-              <label for="courseName">课程名称</label>
-              <input
-                type="text"
-                id="courseName"
-                v-model="searchForm.courseName"
-                placeholder="请输入课程名称"
-              />
-            </div>
-            <div class="form-item">
-              <label for="courseCode">课程代码</label>
-              <input
-                type="text"
-                id="courseCode"
-                v-model="searchForm.courseCode"
-                placeholder="请输入课程代码"
-              />
-            </div>
-            <div class="form-item">
-              <label for="department">开课部门</label>
-              <select id="department" v-model="searchForm.department">
-                <option value="">请选择</option>
-                <option value="计算机学院">计算机学院</option>
-                <option value="电子工程学院">电子工程学院</option>
-                <option value="数学学院">数学学院</option>
-                <option value="物理学院">物理学院</option>
-              </select>
-            </div>
-          </div>
-          <div class="form-row">
-            <div class="form-item">
-              <label for="courseType">课程类型</label>
-              <select id="courseType" v-model="searchForm.courseType">
-                <option value="">请选择</option>
-                <option value="必修课">必修课</option>
-                <option value="选修课">选修课</option>
-                <option value="通识课">通识课</option>
-              </select>
-            </div>
-            <div class="form-item">
-              <label for="credit">学分</label>
-              <input
-                type="number"
-                id="credit"
-                v-model="searchForm.credit"
-                placeholder="请输入学分"
-                min="0"
-                step="0.5"
-              />
-            </div>
-            <div class="form-item form-buttons">
-              <button class="btn btn-primary" @click="searchCourses">查询</button>
-              <button class="btn btn-outline" @click="resetForm">重置</button>
-            </div>
-          </div>
-        </div>
+        <el-form :model="searchForm" class="search-form" label-width="80px">
+          <el-row :gutter="20">
+            <el-col :span="6">
+              <el-form-item label="课程名称">
+                <el-input v-model="searchForm.courseName" placeholder="请输入课程名称" />
+              </el-form-item>
+            </el-col>
+            <el-col :span="6">
+              <el-form-item label="课程代码">
+                <el-input v-model="searchForm.courseCode" placeholder="请输入课程代码" />
+              </el-form-item>
+            </el-col>
+            <el-col :span="6">
+              <el-form-item label="开课部门">
+                <el-select v-model="searchForm.department" placeholder="请选择">
+                  <el-option value="" label="请选择" />
+                  <el-option value="计算机学院" label="计算机学院" />
+                  <el-option value="电子工程学院" label="电子工程学院" />
+                  <el-option value="数学学院" label="数学学院" />
+                  <el-option value="物理学院" label="物理学院" />
+                </el-select>
+              </el-form-item>
+            </el-col>
+            <el-col :span="6">
+              <el-form-item label="课程类型">
+                <el-select v-model="searchForm.courseType" placeholder="请选择">
+                  <el-option value="" label="请选择" />
+                  <el-option value="必修课" label="必修课" />
+                  <el-option value="选修课" label="选修课" />
+                  <el-option value="通识课" label="通识课" />
+                </el-select>
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="6">
+              <el-form-item label="学分">
+                <el-input 
+                  v-model="searchForm.credit" 
+                  type="number" 
+                  placeholder="请输入学分"
+                  :min="0"
+                  :step="0.5"
+                />
+              </el-form-item>
+            </el-col>
+            <el-col :span="18" class="form-buttons">
+              <el-form-item>
+                <el-button type="primary" @click="searchCourses">查询</el-button>
+                <el-button @click="resetForm">重置</el-button>
+              </el-form-item>
+            </el-col>
+          </el-row>
+        </el-form>
 
         <!-- 课程列表 -->
         <div class="course-list">
-          <table class="table">
-            <thead>
-              <tr>
-                <th>课程代码</th>
-                <th>课程名称</th>
-                <th>开课部门</th>
-                <th>课程类型</th>
-                <th>学分</th>
-                <th>课时</th>
-                <th>操作</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="course in courses" :key="course.id">
-                <td>{{ course.courseCode }}</td>
-                <td>{{ course.courseName }}</td>
-                <td>{{ course.department }}</td>
-                <td>{{ course.courseType }}</td>
-                <td>{{ course.credit }}</td>
-                <td>{{ course.hours }}</td>
-                <td>
-                  <button class="btn btn-primary btn-sm">查看</button>
-                  <button class="btn btn-outline btn-sm ml-1">编辑</button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+          <el-table :data="courses" style="width: 100%" border>
+            <el-table-column prop="courseCode" label="课程代码" width="120" />
+            <el-table-column prop="courseName" label="课程名称" />
+            <el-table-column prop="department" label="开课部门" width="150" />
+            <el-table-column prop="courseType" label="课程类型" width="100" />
+            <el-table-column prop="credit" label="学分" width="80" />
+            <el-table-column prop="hours" label="课时" width="80" />
+            <el-table-column label="操作" width="120" fixed="right">
+              <template #default="scope">
+                <el-button type="primary" size="small" @click="viewCourse(scope.row)">查看</el-button>
+                <el-button size="small" @click="editCourse(scope.row)">编辑</el-button>
+              </template>
+            </el-table-column>
+          </el-table>
 
           <!-- 分页 -->
           <div class="pagination">
-            <button class="btn btn-outline" :disabled="currentPage === 1" @click="currentPage--">上一页</button>
-            <span class="page-info">第 {{ currentPage }} 页，共 {{ totalPages }} 页</span>
-            <button class="btn btn-outline" :disabled="currentPage === totalPages" @click="currentPage++">下一页</button>
+            <el-pagination
+              v-model:current-page="currentPage"
+              v-model:page-size="pageSize"
+              :page-sizes="[10, 20, 50, 100]"
+              layout="total, sizes, prev, pager, next, jumper"
+              :total="total"
+              @size-change="handleSizeChange"
+              @current-change="handleCurrentChange"
+            />
           </div>
         </div>
       </div>
-    </div>
+    </el-card>
   </div>
 </template>
 
@@ -167,7 +158,8 @@ const courses = ref([
 ])
 
 const currentPage = ref(1)
-const totalPages = ref(1)
+const pageSize = ref(10)
+const total = ref(5)
 
 // 搜索课程
 const searchCourses = () => {
@@ -186,6 +178,31 @@ const resetForm = () => {
   }
 }
 
+// 查看课程详情
+const viewCourse = (course) => {
+  console.log('查看课程:', course)
+  // 这里可以跳转到课程详情页面
+}
+
+// 编辑课程
+const editCourse = (course) => {
+  console.log('编辑课程:', course)
+  // 这里可以跳转到课程编辑页面
+}
+
+// 分页处理
+const handleSizeChange = (size) => {
+  pageSize.value = size
+  console.log('每页条数:', size)
+  // 这里可以调用API获取数据
+}
+
+const handleCurrentChange = (current) => {
+  currentPage.value = current
+  console.log('当前页码:', current)
+  // 这里可以调用API获取数据
+}
+
 // 组件挂载时获取数据
 onMounted(() => {
   // 这里可以从API获取课程数据
@@ -197,125 +214,42 @@ onMounted(() => {
 .course-search {
   width: 100%;
 
-  .card {
-    background-color: white;
-    border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    overflow: hidden;
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 
-    .card-header {
-      padding: 16px 20px;
-      border-bottom: 1px solid #f0f0f0;
+    h2 {
+      font-size: 16px;
+      font-weight: 600;
+      color: #333;
+      margin: 0;
+    }
+  }
 
-      h2 {
-        font-size: 16px;
-        font-weight: 600;
-        color: #333;
-        margin: 0;
+  .card-body {
+    padding: 20px 0;
+
+    // 搜索表单
+    .search-form {
+      margin-bottom: 24px;
+      padding: 0 20px;
+
+      .form-buttons {
+        display: flex;
+        align-items: flex-end;
       }
     }
 
-    .card-body {
-      padding: 20px;
+    // 课程列表
+    .course-list {
+      padding: 0 20px;
 
-      // 搜索表单
-      .search-form {
-        margin-bottom: 24px;
-
-        .form-row {
-          display: flex;
-          margin-bottom: 16px;
-
-          .form-item {
-            flex: 1;
-            margin-right: 16px;
-
-            &:last-child {
-              margin-right: 0;
-            }
-
-            label {
-              display: block;
-              margin-bottom: 8px;
-              font-size: 14px;
-              font-weight: 500;
-              color: #333;
-            }
-
-            input,
-            select {
-              width: 100%;
-              padding: 8px 12px;
-              border: 1px solid #e8e8e8;
-              border-radius: 4px;
-              font-size: 14px;
-              transition: all 0.3s ease;
-
-              &:focus {
-                outline: none;
-                border-color: #1890FF;
-                box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
-              }
-            }
-
-            &.form-buttons {
-              display: flex;
-              align-items: flex-end;
-
-              button {
-                margin-right: 8px;
-
-                &:last-child {
-                  margin-right: 0;
-                }
-              }
-            }
-          }
-        }
-      }
-
-      // 课程列表
-      .course-list {
-        .table {
-          width: 100%;
-          border-collapse: collapse;
-          margin-bottom: 16px;
-
-          th,
-          td {
-            padding: 12px;
-            text-align: left;
-            border-bottom: 1px solid #f0f0f0;
-          }
-
-          th {
-            font-weight: 500;
-            background-color: #fafafa;
-            color: #333;
-          }
-
-          tr:hover {
-            background-color: #f5f5f5;
-          }
-
-          .btn-sm {
-            padding: 4px 8px;
-            font-size: 12px;
-          }
-        }
-
-        // 分页
-        .pagination {
-          display: flex;
-          align-items: center;
-          justify-content: flex-end;
-
-          .page-info {
-            margin: 0 16px;
-            font-size: 14px;
-            color: #666;
-          }
-        }
+      // 分页
+      .pagination {
+        margin-top: 20px;
+        display: flex;
+        justify-content: flex-end;
       }
     }
   }
@@ -324,29 +258,12 @@ onMounted(() => {
 /* 响应式设计 */
 @media (max-width: 768px) {
   .course-search {
-    .card {
-      .card-body {
-        .search-form {
-          .form-row {
-            flex-direction: column;
-
-            .form-item {
-              margin-right: 0;
+    .card-body {
+      .search-form {
+        .el-row {
+          .el-col {
+            &:not(:last-child) {
               margin-bottom: 16px;
-
-              &:last-child {
-                margin-bottom: 0;
-              }
-            }
-          }
-        }
-
-        .course-list {
-          .table {
-            th,
-            td {
-              padding: 8px;
-              font-size: 12px;
             }
           }
         }

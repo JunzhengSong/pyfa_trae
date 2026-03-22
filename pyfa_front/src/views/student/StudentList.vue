@@ -1,87 +1,77 @@
 <template>
   <div class="student-list">
-    <div class="card">
-      <div class="card-header">
-        <h2>学生列表</h2>
-      </div>
+    <el-card shadow="hover">
+      <template #header>
+        <div class="card-header">
+          <h2>学生列表</h2>
+        </div>
+      </template>
       <div class="card-body">
         <!-- 搜索表单 -->
-        <div class="search-form">
-          <div class="form-row">
-            <div class="form-item">
-              <label for="studentName">姓名</label>
-              <input
-                type="text"
-                id="studentName"
-                v-model="searchForm.name"
-                placeholder="请输入姓名"
-              />
-            </div>
-            <div class="form-item">
-              <label for="studentNumber">学号</label>
-              <input
-                type="text"
-                id="studentNumber"
-                v-model="searchForm.number"
-                placeholder="请输入学号"
-              />
-            </div>
-            <div class="form-item">
-              <label for="studentSchool">学院</label>
-              <select id="studentSchool" v-model="searchForm.school">
-                <option value="">请选择</option>
-                <option value="计算机学院">计算机学院</option>
-                <option value="电子工程学院">电子工程学院</option>
-                <option value="数学学院">数学学院</option>
-                <option value="物理学院">物理学院</option>
-              </select>
-            </div>
-            <div class="form-item form-buttons">
-              <button class="btn btn-primary" @click="searchStudents">查询</button>
-              <button class="btn btn-outline" @click="resetForm">重置</button>
-            </div>
-          </div>
-        </div>
+        <el-form :model="searchForm" class="search-form" label-width="80px">
+          <el-row :gutter="20">
+            <el-col :span="6">
+              <el-form-item label="姓名">
+                <el-input v-model="searchForm.name" placeholder="请输入姓名" />
+              </el-form-item>
+            </el-col>
+            <el-col :span="6">
+              <el-form-item label="学号">
+                <el-input v-model="searchForm.number" placeholder="请输入学号" />
+              </el-form-item>
+            </el-col>
+            <el-col :span="6">
+              <el-form-item label="学院">
+                <el-select v-model="searchForm.school" placeholder="请选择">
+                  <el-option value="" label="请选择" />
+                  <el-option value="计算机学院" label="计算机学院" />
+                  <el-option value="电子工程学院" label="电子工程学院" />
+                  <el-option value="数学学院" label="数学学院" />
+                  <el-option value="物理学院" label="物理学院" />
+                </el-select>
+              </el-form-item>
+            </el-col>
+            <el-col :span="6" class="form-buttons">
+              <el-form-item>
+                <el-button type="primary" @click="searchStudents">查询</el-button>
+                <el-button @click="resetForm">重置</el-button>
+              </el-form-item>
+            </el-col>
+          </el-row>
+        </el-form>
 
         <!-- 学生列表 -->
         <div class="student-table">
-          <table class="table">
-            <thead>
-              <tr>
-                <th>学号</th>
-                <th>姓名</th>
-                <th>学院</th>
-                <th>专业</th>
-                <th>班级</th>
-                <th>导师</th>
-                <th>操作</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="student in students" :key="student.id">
-                <td>{{ student.number }}</td>
-                <td>{{ student.name }}</td>
-                <td>{{ student.school }}</td>
-                <td>{{ student.major }}</td>
-                <td>{{ student.class }}</td>
-                <td>{{ student.supervisor }}</td>
-                <td>
-                  <button class="btn btn-primary btn-sm">查看</button>
-                  <button class="btn btn-outline btn-sm ml-1">编辑</button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+          <el-table :data="students" style="width: 100%" border>
+            <el-table-column prop="number" label="学号" width="120" />
+            <el-table-column prop="name" label="姓名" width="100" />
+            <el-table-column prop="school" label="学院" width="150" />
+            <el-table-column prop="major" label="专业" />
+            <el-table-column prop="class" label="班级" width="100" />
+            <el-table-column prop="supervisor" label="导师" width="100" />
+            <el-table-column label="操作" width="120" fixed="right">
+              <template #default="scope">
+                <el-button type="primary" size="small" @click="viewStudent(scope.row)">查看</el-button>
+                <el-button size="small" @click="editStudent(scope.row)">编辑</el-button>
+              </template>
+            </el-table-column>
+          </el-table>
 
           <!-- 分页 -->
           <div class="pagination">
-            <button class="btn btn-outline" :disabled="currentPage === 1" @click="currentPage--">上一页</button>
-            <span class="page-info">第 {{ currentPage }} 页，共 {{ totalPages }} 页</span>
-            <button class="btn btn-outline" :disabled="currentPage === totalPages" @click="currentPage++">下一页</button>
+            <el-pagination
+              v-model:current-page="currentPage"
+              v-model:page-size="pageSize"
+              :page-sizes="[10, 20, 50, 100]"
+              layout="total, sizes, prev, pager, next, jumper"
+              :total="total"
+              @size-change="handleSizeChange"
+              @current-change="handleCurrentChange"
+            />
           </div>
         </div>
       </div>
-    </div>
+    </el-card>
   </div>
 </template>
 
@@ -134,7 +124,8 @@ const students = ref([
 ])
 
 const currentPage = ref(1)
-const totalPages = ref(1)
+const pageSize = ref(10)
+const total = ref(4)
 
 // 搜索学生
 const searchStudents = () => {
@@ -151,6 +142,31 @@ const resetForm = () => {
   }
 }
 
+// 查看学生详情
+const viewStudent = (student) => {
+  console.log('查看学生:', student)
+  // 这里可以跳转到学生详情页面
+}
+
+// 编辑学生
+const editStudent = (student) => {
+  console.log('编辑学生:', student)
+  // 这里可以跳转到学生编辑页面
+}
+
+// 分页处理
+const handleSizeChange = (size) => {
+  pageSize.value = size
+  console.log('每页条数:', size)
+  // 这里可以调用API获取数据
+}
+
+const handleCurrentChange = (current) => {
+  currentPage.value = current
+  console.log('当前页码:', current)
+  // 这里可以调用API获取数据
+}
+
 // 组件挂载时获取数据
 onMounted(() => {
   // 这里可以从API获取学生数据
@@ -162,124 +178,42 @@ onMounted(() => {
 .student-list {
   width: 100%;
 
-  .card {
-    background-color: white;
-    border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    overflow: hidden;
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 
-    .card-header {
-      padding: 16px 20px;
-      border-bottom: 1px solid #f0f0f0;
+    h2 {
+      font-size: 16px;
+      font-weight: 600;
+      color: #333;
+      margin: 0;
+    }
+  }
 
-      h2 {
-        font-size: 16px;
-        font-weight: 600;
-        color: #333;
-        margin: 0;
+  .card-body {
+    padding: 20px 0;
+
+    // 搜索表单
+    .search-form {
+      margin-bottom: 24px;
+      padding: 0 20px;
+
+      .form-buttons {
+        display: flex;
+        align-items: flex-end;
       }
     }
 
-    .card-body {
-      padding: 20px;
+    // 学生列表
+    .student-table {
+      padding: 0 20px;
 
-      // 搜索表单
-      .search-form {
-        margin-bottom: 24px;
-
-        .form-row {
-          display: flex;
-
-          .form-item {
-            flex: 1;
-            margin-right: 16px;
-
-            &:last-child {
-              margin-right: 0;
-            }
-
-            label {
-              display: block;
-              margin-bottom: 8px;
-              font-size: 14px;
-              font-weight: 500;
-              color: #333;
-            }
-
-            input,
-            select {
-              width: 100%;
-              padding: 8px 12px;
-              border: 1px solid #e8e8e8;
-              border-radius: 4px;
-              font-size: 14px;
-              transition: all 0.3s ease;
-
-              &:focus {
-                outline: none;
-                border-color: #1890FF;
-                box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
-              }
-            }
-
-            &.form-buttons {
-              display: flex;
-              align-items: flex-end;
-
-              button {
-                margin-right: 8px;
-
-                &:last-child {
-                  margin-right: 0;
-                }
-              }
-            }
-          }
-        }
-      }
-
-      // 学生列表
-      .student-table {
-        .table {
-          width: 100%;
-          border-collapse: collapse;
-          margin-bottom: 16px;
-
-          th,
-          td {
-            padding: 12px;
-            text-align: left;
-            border-bottom: 1px solid #f0f0f0;
-          }
-
-          th {
-            font-weight: 500;
-            background-color: #fafafa;
-            color: #333;
-          }
-
-          tr:hover {
-            background-color: #f5f5f5;
-          }
-
-          .btn-sm {
-            padding: 4px 8px;
-            font-size: 12px;
-          }
-        }
-
-        // 分页
-        .pagination {
-          display: flex;
-          align-items: center;
-          justify-content: flex-end;
-
-          .page-info {
-            margin: 0 16px;
-            font-size: 14px;
-            color: #666;
-          }
-        }
+      // 分页
+      .pagination {
+        margin-top: 20px;
+        display: flex;
+        justify-content: flex-end;
       }
     }
   }
@@ -288,29 +222,12 @@ onMounted(() => {
 /* 响应式设计 */
 @media (max-width: 768px) {
   .student-list {
-    .card {
-      .card-body {
-        .search-form {
-          .form-row {
-            flex-direction: column;
-
-            .form-item {
-              margin-right: 0;
+    .card-body {
+      .search-form {
+        .el-row {
+          .el-col {
+            &:not(:last-child) {
               margin-bottom: 16px;
-
-              &:last-child {
-                margin-bottom: 0;
-              }
-            }
-          }
-        }
-
-        .student-table {
-          .table {
-            th,
-            td {
-              padding: 8px;
-              font-size: 12px;
             }
           }
         }

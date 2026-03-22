@@ -1,145 +1,99 @@
 <template>
   <div class="supervisor-manage">
-    <div class="card">
-      <div class="card-header">
-        <h2>导师信息管理</h2>
-        <button class="btn btn-primary" @click="openAddModal">
-          <i class="fas fa-plus"></i> 添加导师
-        </button>
-      </div>
+    <el-card shadow="hover">
+      <template #header>
+        <div class="card-header">
+          <h2>导师信息管理</h2>
+          <el-button type="primary" @click="openAddModal">
+            <el-icon><i class="el-icon-plus"></i></el-icon> 添加导师
+          </el-button>
+        </div>
+      </template>
       <div class="card-body">
         <!-- 导师列表 -->
         <div class="supervisor-list">
-          <table class="table">
-            <thead>
-              <tr>
-                <th>姓名</th>
-                <th>所属部门</th>
-                <th>职称</th>
-                <th>研究方向</th>
-                <th>联系电话</th>
-                <th>邮箱</th>
-                <th>操作</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="supervisor in supervisors" :key="supervisor.id">
-                <td>{{ supervisor.name }}</td>
-                <td>{{ supervisor.department }}</td>
-                <td>{{ supervisor.title }}</td>
-                <td>{{ supervisor.researchArea }}</td>
-                <td>{{ supervisor.phone }}</td>
-                <td>{{ supervisor.email }}</td>
-                <td>
-                  <button class="btn btn-primary btn-sm" @click="openEditModal(supervisor)">
-                    编辑
-                  </button>
-                  <button class="btn btn-error btn-sm ml-1" @click="deleteSupervisor(supervisor.id)">
-                    删除
-                  </button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+          <el-table :data="supervisors" style="width: 100%" border>
+            <el-table-column prop="name" label="姓名" width="100" />
+            <el-table-column prop="department" label="所属部门" width="150" />
+            <el-table-column prop="title" label="职称" width="100" />
+            <el-table-column prop="researchArea" label="研究方向" />
+            <el-table-column prop="phone" label="联系电话" width="120" />
+            <el-table-column prop="email" label="邮箱" />
+            <el-table-column label="操作" width="150" fixed="right">
+              <template #default="scope">
+                <el-button type="primary" size="small" @click="openEditModal(scope.row)">编辑</el-button>
+                <el-button type="danger" size="small" @click="deleteSupervisor(scope.row.id)">删除</el-button>
+              </template>
+            </el-table-column>
+          </el-table>
 
           <!-- 分页 -->
           <div class="pagination">
-            <button class="btn btn-outline" :disabled="currentPage === 1" @click="currentPage--">上一页</button>
-            <span class="page-info">第 {{ currentPage }} 页，共 {{ totalPages }} 页</span>
-            <button class="btn btn-outline" :disabled="currentPage === totalPages" @click="currentPage++">下一页</button>
+            <el-pagination
+              v-model:current-page="currentPage"
+              v-model:page-size="pageSize"
+              :page-sizes="[10, 20, 50, 100]"
+              layout="total, sizes, prev, pager, next, jumper"
+              :total="total"
+              @size-change="handleSizeChange"
+              @current-change="handleCurrentChange"
+            />
           </div>
         </div>
       </div>
-    </div>
+    </el-card>
 
-    <!-- 添加/编辑导师模态框 -->
-    <div class="modal" v-if="showModal">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h3>{{ isEdit ? '编辑导师' : '添加导师' }}</h3>
-          <button class="close-btn" @click="closeModal">
-            <i class="fas fa-times"></i>
-          </button>
-        </div>
-        <div class="modal-body">
-          <form @submit.prevent="saveSupervisor">
-            <div class="form-item">
-              <label for="name">姓名</label>
-              <input
-                type="text"
-                id="name"
-                v-model="form.name"
-                placeholder="请输入姓名"
-                required
-              />
-            </div>
-            <div class="form-item">
-              <label for="department">所属部门</label>
-              <select id="department" v-model="form.department" required>
-                <option value="">请选择</option>
-                <option value="计算机学院">计算机学院</option>
-                <option value="电子工程学院">电子工程学院</option>
-                <option value="数学学院">数学学院</option>
-                <option value="物理学院">物理学院</option>
-              </select>
-            </div>
-            <div class="form-item">
-              <label for="title">职称</label>
-              <select id="title" v-model="form.title" required>
-                <option value="">请选择</option>
-                <option value="教授">教授</option>
-                <option value="副教授">副教授</option>
-                <option value="讲师">讲师</option>
-                <option value="助教">助教</option>
-              </select>
-            </div>
-            <div class="form-item">
-              <label for="researchArea">研究方向</label>
-              <input
-                type="text"
-                id="researchArea"
-                v-model="form.researchArea"
-                placeholder="请输入研究方向"
-                required
-              />
-            </div>
-            <div class="form-item">
-              <label for="phone">联系电话</label>
-              <input
-                type="text"
-                id="phone"
-                v-model="form.phone"
-                placeholder="请输入联系电话"
-                required
-              />
-            </div>
-            <div class="form-item">
-              <label for="email">邮箱</label>
-              <input
-                type="email"
-                id="email"
-                v-model="form.email"
-                placeholder="请输入邮箱"
-                required
-              />
-            </div>
-            <div class="form-buttons">
-              <button type="button" class="btn btn-outline" @click="closeModal">
-                取消
-              </button>
-              <button type="submit" class="btn btn-primary">
-                保存
-              </button>
-            </div>
-          </form>
-        </div>
-      </div>
-    </div>
+    <!-- 添加/编辑导师对话框 -->
+    <el-dialog
+      v-model="showModal"
+      :title="isEdit ? '编辑导师' : '添加导师'"
+      width="500px"
+    >
+      <el-form :model="form" :rules="rules" ref="supervisorForm" label-width="80px">
+        <el-form-item label="姓名" prop="name">
+          <el-input v-model="form.name" placeholder="请输入姓名" />
+        </el-form-item>
+        <el-form-item label="所属部门" prop="department">
+          <el-select v-model="form.department" placeholder="请选择">
+            <el-option label="请选择" value="" />
+            <el-option label="计算机学院" value="计算机学院" />
+            <el-option label="电子工程学院" value="电子工程学院" />
+            <el-option label="数学学院" value="数学学院" />
+            <el-option label="物理学院" value="物理学院" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="职称" prop="title">
+          <el-select v-model="form.title" placeholder="请选择">
+            <el-option label="请选择" value="" />
+            <el-option label="教授" value="教授" />
+            <el-option label="副教授" value="副教授" />
+            <el-option label="讲师" value="讲师" />
+            <el-option label="助教" value="助教" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="研究方向" prop="researchArea">
+          <el-input v-model="form.researchArea" placeholder="请输入研究方向" />
+        </el-form-item>
+        <el-form-item label="联系电话" prop="phone">
+          <el-input v-model="form.phone" placeholder="请输入联系电话" />
+        </el-form-item>
+        <el-form-item label="邮箱" prop="email">
+          <el-input v-model="form.email" placeholder="请输入邮箱" type="email" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="closeModal">取消</el-button>
+          <el-button type="primary" @click="saveSupervisor">保存</el-button>
+        </span>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script setup>
 import { ref } from 'vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
 
 const supervisors = ref([
   {
@@ -172,9 +126,12 @@ const supervisors = ref([
 ])
 
 const currentPage = ref(1)
-const totalPages = ref(1)
+const pageSize = ref(10)
+const total = ref(3)
 const showModal = ref(false)
 const isEdit = ref(false)
+const supervisorForm = ref(null)
+
 const form = ref({
   name: '',
   department: '',
@@ -183,6 +140,29 @@ const form = ref({
   phone: '',
   email: ''
 })
+
+// 表单验证规则
+const rules = {
+  name: [
+    { required: true, message: '请输入姓名', trigger: 'blur' }
+  ],
+  department: [
+    { required: true, message: '请选择所属部门', trigger: 'change' }
+  ],
+  title: [
+    { required: true, message: '请选择职称', trigger: 'change' }
+  ],
+  researchArea: [
+    { required: true, message: '请输入研究方向', trigger: 'blur' }
+  ],
+  phone: [
+    { required: true, message: '请输入联系电话', trigger: 'blur' }
+  ],
+  email: [
+    { required: true, message: '请输入邮箱', trigger: 'blur' },
+    { type: 'email', message: '请输入正确的邮箱地址', trigger: 'blur' }
+  ]
+}
 
 // 打开添加模态框
 const openAddModal = () => {
@@ -211,33 +191,60 @@ const closeModal = () => {
 }
 
 // 保存导师
-const saveSupervisor = () => {
-  console.log('保存导师:', form.value)
-  // 这里可以调用API保存导师
-  if (isEdit.value) {
-    // 编辑导师
-    const index = supervisors.value.findIndex(supervisor => supervisor.id === form.value.id)
-    if (index !== -1) {
-      supervisors.value[index] = { ...form.value }
+const saveSupervisor = async () => {
+  try {
+    // 表单验证
+    await supervisorForm.value.validate()
+    
+    console.log('保存导师:', form.value)
+    // 这里可以调用API保存导师
+    if (isEdit.value) {
+      // 编辑导师
+      const index = supervisors.value.findIndex(supervisor => supervisor.id === form.value.id)
+      if (index !== -1) {
+        supervisors.value[index] = { ...form.value }
+      }
+    } else {
+      // 添加导师
+      const newSupervisor = {
+        ...form.value,
+        id: supervisors.value.length + 1
+      }
+      supervisors.value.push(newSupervisor)
     }
-  } else {
-    // 添加导师
-    const newSupervisor = {
-      ...form.value,
-      id: supervisors.value.length + 1
-    }
-    supervisors.value.push(newSupervisor)
+    closeModal()
+    ElMessage.success('导师信息保存成功')
+  } catch (error) {
+    // 表单验证错误
+    return
   }
-  closeModal()
-  alert('导师信息保存成功')
 }
 
 // 删除导师
 const deleteSupervisor = (id) => {
-  if (confirm('确定要删除这个导师吗？')) {
+  ElMessageBox.confirm('确定要删除这个导师吗？', '删除确认', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
+  }).then(() => {
     supervisors.value = supervisors.value.filter(supervisor => supervisor.id !== id)
-    alert('导师删除成功')
-  }
+    ElMessage.success('导师删除成功')
+  }).catch(() => {
+    // 取消删除
+  })
+}
+
+// 分页处理
+const handleSizeChange = (size) => {
+  pageSize.value = size
+  console.log('每页条数:', size)
+  // 这里可以调用API获取数据
+}
+
+const handleCurrentChange = (current) => {
+  currentPage.value = current
+  console.log('当前页码:', current)
+  // 这里可以调用API获取数据
 }
 </script>
 
@@ -245,176 +252,31 @@ const deleteSupervisor = (id) => {
 .supervisor-manage {
   width: 100%;
 
-  .card {
-    background-color: white;
-    border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    overflow: hidden;
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 16px 20px;
-      border-bottom: 1px solid #f0f0f0;
-
-      h2 {
-        font-size: 16px;
-        font-weight: 600;
-        color: #333;
-        margin: 0;
-      }
-
-      button {
-        display: flex;
-        align-items: center;
-
-        i {
-          margin-right: 8px;
-        }
-      }
-    }
-
-    .card-body {
-      padding: 20px;
-
-      // 导师列表
-      .supervisor-list {
-        .table {
-          width: 100%;
-          border-collapse: collapse;
-          margin-bottom: 16px;
-
-          th,
-          td {
-            padding: 12px;
-            text-align: left;
-            border-bottom: 1px solid #f0f0f0;
-          }
-
-          th {
-            font-weight: 500;
-            background-color: #fafafa;
-            color: #333;
-          }
-
-          tr:hover {
-            background-color: #f5f5f5;
-          }
-
-          .btn-sm {
-            padding: 4px 8px;
-            font-size: 12px;
-          }
-        }
-
-        // 分页
-        .pagination {
-          display: flex;
-          align-items: center;
-          justify-content: flex-end;
-
-          .page-info {
-            margin: 0 16px;
-            font-size: 14px;
-            color: #666;
-          }
-        }
-      }
+    h2 {
+      font-size: 16px;
+      font-weight: 600;
+      color: #333;
+      margin: 0;
     }
   }
 
-  // 模态框
-  .modal {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background-color: rgba(0, 0, 0, 0.5);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 1000;
+  .card-body {
+    padding: 20px 0;
 
-    .modal-content {
-      background-color: white;
-      border-radius: 8px;
-      width: 100%;
-      max-width: 500px;
-      overflow: hidden;
+    // 导师列表
+    .supervisor-list {
+      padding: 0 20px;
 
-      .modal-header {
+      // 分页
+      .pagination {
+        margin-top: 20px;
         display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 16px 20px;
-        border-bottom: 1px solid #f0f0f0;
-
-        h3 {
-          font-size: 16px;
-          font-weight: 600;
-          color: #333;
-          margin: 0;
-        }
-
-        .close-btn {
-          background: none;
-          border: none;
-          font-size: 18px;
-          color: #999;
-          cursor: pointer;
-
-          &:hover {
-            color: #333;
-          }
-        }
-      }
-
-      .modal-body {
-        padding: 20px;
-
-        .form-item {
-          margin-bottom: 16px;
-
-          label {
-            display: block;
-            margin-bottom: 8px;
-            font-size: 14px;
-            font-weight: 500;
-            color: #333;
-          }
-
-          input,
-          select {
-            width: 100%;
-            padding: 8px 12px;
-            border: 1px solid #e8e8e8;
-            border-radius: 4px;
-            font-size: 14px;
-            transition: all 0.3s ease;
-
-            &:focus {
-              outline: none;
-              border-color: #1890FF;
-              box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
-            }
-          }
-        }
-
-        .form-buttons {
-          display: flex;
-          justify-content: flex-end;
-          margin-top: 24px;
-
-          button {
-            margin-left: 8px;
-
-            &:first-child {
-              margin-left: 0;
-            }
-          }
-        }
+        justify-content: flex-end;
       }
     }
   }
@@ -423,24 +285,15 @@ const deleteSupervisor = (id) => {
 /* 响应式设计 */
 @media (max-width: 768px) {
   .supervisor-manage {
-    .card {
-      .card-body {
-        .supervisor-list {
-          .table {
-            th,
-            td {
-              padding: 8px;
-              font-size: 12px;
-            }
+    .card-body {
+      .supervisor-list {
+        .el-table {
+          th,
+          td {
+            padding: 8px;
+            font-size: 12px;
           }
         }
-      }
-    }
-
-    .modal {
-      .modal-content {
-        margin: 20px;
-        max-width: none;
       }
     }
   }
