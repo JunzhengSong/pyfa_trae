@@ -1,23 +1,14 @@
-import Vue from 'vue'
-import VueResource from 'vue-resource'
+import { createApp } from 'vue'
 import App from './App.vue'
 import router from './router'
-import store from './store'
-import './plugins/element.js'
-import htmlToPdf from '@/utils/htmlToPdf';
-import axios from 'axios'
-import jsPDF from 'jspdf';
-import html2canvas from 'html2canvas';
+import pinia from './store'
+import ElementPlus from 'element-plus'
+import 'element-plus/dist/index.css'
 
+const app = createApp(App)
 
+app.use(router)
+app.use(pinia)
+app.use(ElementPlus)
 
-Vue.config.productionTip = false
-Vue.use(htmlToPdf);
-// Vue.use(VueResource)
-Vue.prototype.$http = axios
-
-new Vue({
-  router,
-  store,
-  render: h => h(App)
-}).$mount('#app')
+app.mount('#app')

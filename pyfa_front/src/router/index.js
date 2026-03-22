@@ -1,61 +1,118 @@
-import Vue from 'vue'
-import VueRouter from 'vue-router'
+import { createRouter, createWebHistory } from 'vue-router'
 
-
-Vue.use(VueRouter)
-
-
-// 创建路由守卫函数
-const requireAuth = (to, from, next) => {
-  if (localStorage.hasOwnProperty('userId') && localStorage.getItem('userId') !== null) {
-    // userId 存在且不为空
-    // 用户已登录，放行
-    console.log("已登录")
-    next();
-  } else {
-    // userId 不存在或者为空
-    // 用户未登录，跳转到登录页面
-    next('/login');
-  }
-
-};
-
-
-const routes = [
-  {
-    path: '/print',
-    name: 'print',
-    component: () => import('../views/print.vue')
-  },
-  {
-    path: '/login',
-    name: 'login',
-    component: () => import('../views/login.vue')
-  },
-  {
-    path: '/',
-    name: 'demo',
-    component: () => import('../views/demo.vue'),
-    beforeEnter: requireAuth, // 使用路由守卫进行登录验证
-    children: [
-      { path: "/course", component: () => import('../views/course_search.vue') },
-      { path: "/manageCourse", component: () => import('../views/manage_course.vue') },
-      { path: "/uploadExcel", component: () => import('../views/upload_excel.vue') },
-      { path: "/manageStudent", component: () => import('../views/manage_student.vue') },
-      { path: "/manageSupervisor", component: () => import('../views/manage_supervisor.vue') },
-      { path: "/program", component: () => import('../views/manage_program.vue') },
-      { path: "/allCourse", component: () => import('../views/show_course.vue') },
-    ]
-  }
-]
-
-const router = new VueRouter({
-  mode: 'history',
-  base: process.env.BASE_URL,
-  routes
+const router = createRouter({
+  history: createWebHistory(),
+  routes: [
+    {
+      path: '/',
+      redirect: '/dashboard'
+    },
+    {
+      path: '/login',
+      name: 'Login',
+      component: () => import('../views/auth/Login.vue')
+    },
+    {
+      path: '/register',
+      name: 'Register',
+      component: () => import('../views/auth/Register.vue')
+    },
+    {
+      path: '/',
+      name: 'Layout',
+      component: () => import('../components/layout/MainLayout.vue'),
+      meta: { requiresAuth: true },
+      children: [
+        {
+          path: 'dashboard',
+          name: 'Dashboard',
+          component: () => import('../views/Dashboard.vue')
+        },
+        // 课程管理
+        {
+          path: 'course/search',
+          name: 'CourseSearch',
+          component: () => import('../views/course/CourseSearch.vue')
+        },
+        {
+          path: 'course/manage',
+          name: 'CourseManage',
+          component: () => import('../views/course/CourseManage.vue')
+        },
+        {
+          path: 'course/upload',
+          name: 'CourseUpload',
+          component: () => import('../views/course/CourseUpload.vue')
+        },
+        {
+          path: 'course/select',
+          name: 'CourseSelect',
+          component: () => import('../views/course/CourseSelect.vue')
+        },
+        // 学生管理
+        {
+          path: 'student/list',
+          name: 'StudentList',
+          component: () => import('../views/student/StudentList.vue')
+        },
+        {
+          path: 'student/manage',
+          name: 'StudentManage',
+          component: () => import('../views/student/StudentManage.vue')
+        },
+        // 导师管理
+        {
+          path: 'supervisor/list',
+          name: 'SupervisorList',
+          component: () => import('../views/supervisor/SupervisorList.vue')
+        },
+        {
+          path: 'supervisor/manage',
+          name: 'SupervisorManage',
+          component: () => import('../views/supervisor/SupervisorManage.vue')
+        },
+        // 培养方案管理
+        {
+          path: 'program/list',
+          name: 'ProgramList',
+          component: () => import('../views/program/ProgramList.vue')
+        },
+        {
+          path: 'program/generate',
+          name: 'ProgramGenerate',
+          component: () => import('../views/program/ProgramGenerate.vue')
+        },
+        {
+          path: 'program/detail/:id',
+          name: 'ProgramDetail',
+          component: () => import('../views/program/ProgramDetail.vue')
+        },
+        // 报告管理
+        {
+          path: 'report/list',
+          name: 'ReportList',
+          component: () => import('../views/report/ReportList.vue')
+        },
+        {
+          path: 'report/upload',
+          name: 'ReportUpload',
+          component: () => import('../views/report/ReportUpload.vue')
+        }
+      ]
+    }
+  ]
 })
 
+// 路由守卫
+router.beforeEach((to, from, next) => {
+  const requiresAuth = to.matched.some(record => record.meta.requiresAuth)
+  const isLoggedIn = localStorage.getItem('userId') !== null
 
-
+  if (requiresAuth && !isLoggedIn) {
+    next('/login')
+  } else {
+    next()
+  }
+})
 
 export default router
